@@ -1,0 +1,4 @@
+node_modules/
+__pycache__/
+verification/instances.json
+verification/rapport_generateurs.json

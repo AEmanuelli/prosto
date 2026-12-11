@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prosto — révisions</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<style>
+:root{--ink:#1c2230;--mute:#626b7d;--line:#e2e5eb;--bg:#f7f6f2;--card:#fff;--acc:#2a56c6;--acc2:#e8eefb;--ok:#1f8a4c;--okbg:#e6f5ec;--ko:#b3362b;--kobg:#fbeceb;--warn:#a8620d;--warnbg:#fdf3e4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:12px 14px 96px}
+h1{font-size:1.35rem;margin:.3em 0 .2em}h2{font-size:1.12rem;margin:1.1em 0 .4em}h3{font-size:1rem;margin:.6em 0 .3em}
+p{margin:.45em 0}.mute{color:var(--mute)}.small{font-size:.86rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.btn{display:inline-block;border:0;border-radius:12px;background:var(--acc);color:#fff;font:inherit;font-weight:600;padding:12px 16px;margin:6px 6px 0 0;cursor:pointer;text-align:center}
+.btn.sec{background:var(--acc2);color:var(--acc)}.btn.ghost{background:none;color:var(--acc);padding:8px 4px}.btn.wide{display:block;width:100%;margin:10px 0 0}
+.btn:disabled{opacity:.45}
+.choice{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;margin:8px 0;font:inherit;color:inherit;cursor:pointer}
+.choice.sel{border-color:var(--acc);background:var(--acc2)}.choice.ok{border-color:var(--ok);background:var(--okbg)}.choice.ko{border-color:var(--ko);background:var(--kobg)}
+.choice:disabled{cursor:default}
+.fb{border-radius:12px;padding:10px 12px;margin:10px 0}.fb.ok{background:var(--okbg)}.fb.ko{background:var(--kobg)}.fb.info{background:var(--acc2)}.fb.warn{background:var(--warnbg)}
+.tag{display:inline-block;font-size:.75rem;border-radius:8px;padding:1px 7px;background:var(--acc2);color:var(--acc);margin-right:4px;font-weight:600}
+.tag.k{background:#efe7fb;color:#6331b3}
+input.ans{font:inherit;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;margin:4px 0;background:#fff}
+input.ans.ok{border-color:var(--ok);background:var(--okbg)}input.ans.ko{border-color:var(--ko);background:var(--kobg)}
+label.lbl{display:block;font-size:.9rem;color:var(--mute);margin-top:6px}
+textarea{font:inherit;width:100%;min-height:70px;border:1.5px solid var(--line);border-radius:10px;padding:8px}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--acc)}
+.prog{display:flex;gap:4px;margin:6px 0 10px}.prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}.prog i.d{background:var(--acc)}.prog i.c{background:#9db3ea}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;font:inherit;font-size:.74rem;color:var(--mute);padding:4px 6px;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+nav button b{font-size:1.15rem;line-height:1.1}nav button.on{color:var(--acc);font-weight:700}
+.skill{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.skill:last-child{border-bottom:0}.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--line)}
+.dot.c{background:#9db3ea}.dot.b{background:#e3b341}.dot.m{background:var(--ok)}.dot.r{background:var(--warn)}.dot.l{background:#fff;border:1.5px dashed #bbb}
+.sid{font-weight:700;color:var(--acc);min-width:2.3em}.stars{color:#c58a00;font-size:.8rem;letter-spacing:1px;white-space:nowrap}
+.proof{border-left:3px solid var(--line);padding-left:10px;margin:8px 0}
+.pl{display:block;width:100%;text-align:left;background:none;border:1.5px solid transparent;border-radius:10px;padding:7px 8px;margin:3px 0;font:inherit;color:inherit;cursor:pointer}
+.pl.hole{border:1.5px dashed var(--acc);background:var(--acc2);color:var(--acc)}
+.pl.ok{border-color:var(--ok);background:var(--okbg)}.pl.ko{border-color:var(--ko);background:var(--kobg)}
+.pl.used{opacity:.35}
+.ordlist{counter-reset:o;min-height:20px}.ordlist .pl{border-color:var(--line);background:#fff}
+.step{border-left:3px solid var(--acc2);padding:2px 0 2px 10px;margin:8px 0}.step.todo{border-color:var(--acc)}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kpi{flex:1;min-width:120px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}.kpi b{display:block;font-size:1.3rem}
+details summary{cursor:pointer;color:var(--acc);font-weight:600;margin:6px 0}
+canvas,svg.sim{width:100%;display:block;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:manipulation}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:7px 0}.chk input{width:22px;height:22px;flex:none;margin-top:2px}
+table.mini{border-collapse:collapse;width:100%;font-size:.9rem}table.mini td,table.mini th{border-bottom:1px solid var(--line);padding:4px 5px;text-align:left}
+</style>
+</head>
+<body>
+<main id="app"><p>Chargement…</p></main>
+<nav id="nav"></nav>
+<script src="katex/katex.min.js"></script>
+<script src="lib.js"></script>
+<script src="sims.js"></script>
+<script src="contenu.js"></script>
+<script>
+"use strict";
+const C = window.CONTENU, PS = window.PS;
+// =====================================================================================
+// Utilitaires d'affichage
+// =====================================================================================
+const app = document.getElementById("app");
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function km(t,disp){try{return window.katex?katex.renderToString(t,{throwOnError:false,displayMode:disp}):esc(t);}catch(e){return esc(t);}}
+// texte riche : $...$, $$...$$, **gras**, *italique*, retours à la ligne, listes « - »
+function rich(s){
+  if(s==null) return "";
+  s=String(s); let out="", i=0;
+  while(i<s.length){
+    if(s.startsWith("$$",i)){const j=s.indexOf("$$",i+2); if(j<0){out+=fmt(s.slice(i));break;} out+=km(s.slice(i+2,j),true); i=j+2;}
+    else if(s[i]==="$"){const j=s.indexOf("$",i+1); if(j<0){out+=fmt(s.slice(i));break;} out+=km(s.slice(i+1,j),false); i=j+1;}
+    else {let j=s.indexOf("$",i); if(j<0) j=s.length; out+=fmt(s.slice(i,j)); i=j;}
+  }
+  return out;
+}
+function fmt(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[\s(])\*(\S[^*]*?)\*/g,"$1<i>$2</i>").replace(/\n- /g,"<br>• ").replace(/\n/g,"<br>");}
+function el(html){const d=document.createElement("div"); d.innerHTML=html.trim(); return d.firstElementChild;}
+function H(tag,attrs={},...kids){const e=document.createElement(tag); for(const[k,v] of Object.entries(attrs)){ if(k==="html") e.innerHTML=v; else if(k.startsWith("on")) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v===true?"":v);} for(const k of kids.flat()){ if(k==null) continue; e.append(k.nodeType?k:document.createTextNode(k)); } return e;}
+const shuffle=(a)=>{a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a;};
+let TODAY_OVERRIDE=null; // utilisé seulement par les tests automatiques
+const todayStr=()=>{if(TODAY_OVERRIDE) return TODAY_OVERRIDE; const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+const dayNum=(s)=>Math.round(new Date(s+"T12:00:00").getTime()/864e5);
+const addDays=(s,k)=>{const d=new Date(s+"T12:00:00"); d.setDate(d.getDate()+k); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+const frDate=(s)=>new Date(s+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
+
+// =====================================================================================
+// État (progression gardée sur l'appareil)
+// =====================================================================================
+const KEY="prosto-revisions-v1";
+let S;
+function blank(){return {v:1,cfg:{examen:C.meta.examen,toutOuvert:false},comp:{},items:{},papier:{},test:{avant:null,apres:null},journal:[]};}
+function load(){try{const t=localStorage.getItem(KEY); S=t?JSON.parse(t):blank();}catch(e){S=blank();} S.cfg=Object.assign({examen:C.meta.examen,toutOuvert:false},S.cfg||{}); for(const k of ["comp","items","papier"]) S[k]=S[k]||{}; S.test=S.test||{avant:null,apres:null}; S.journal=S.journal||[];}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+load();
+
+// =====================================================================================
+// Index du contenu
+// =====================================================================================
+const COMP={}, CH={}, ITEMS_BY={}, GEN_BY={}, PROB_BY={};
+C.chapitres.forEach(c=>CH[c.id]=c);
+C.competences.forEach(c=>{COMP[c.id]=c; ITEMS_BY[c.id]=[]; GEN_BY[c.id]=[]; PROB_BY[c.id]=[];});
+C.items.forEach(it=>{ if(ITEMS_BY[it.comp]) ITEMS_BY[it.comp].push(it); else console.warn("item sans compétence",it.id); });
+Object.entries(C.generateurs).forEach(([id,g])=>{g.id=id; GEN_BY[g.comp].push(g);});
+C.problemes.forEach(p=>p.comps.forEach(c=>PROB_BY[c]&&PROB_BY[c].push(p)));
+const ORDER=C.competences.map(c=>c.id);
+const PRODUCTION=new Set(["ordre","trou","err","papier","calc","exemple"]);
+const FMTNAME={qcm:"QCM",hyp:"hypothèse manquante",cex:"contre-exemple",err:"erreur dans une preuve",ordre:"remettre en ordre",trou:"étape à compléter",outil:"quel outil ?",calc:"calcul",exemple:"exemple résolu",papier:"rédaction papier",simu:"simulation",fiche:"fiche"};
+
+// =====================================================================================
+// Pédagogie : statut, maîtrise, répétition espacée
+// =====================================================================================
+function cs(id){return S.comp[id]||(S.comp[id]={tent:[],niv:1,box:0,due:null,maitrise:false,stage:0,fiche:false,ok:0,n:0});}
+function chapterOpen(ch){return S.cfg.toutOuvert || !CH[ch].ouverture || dayNum(todayStr())>=dayNum(CH[ch].ouverture);}
+function base(id){const s=cs(id); return s.maitrise || s.ok>=3;}
+function locked(id){const c=COMP[id]; if(!chapterOpen(c.ch)) return "chapitre ouvert le "+frDate(CH[c.ch].ouverture); const miss=c.deps.filter(d=>!base(d)); return miss.length?("d'abord : "+miss.join(", ")):null;}
+function status(id){const s=cs(id); if(s.maitrise){return (s.due&&dayNum(s.due)<=dayNum(todayStr()))?"r":"m";} if(s.n===0) return locked(id)?"l":"n"; return s.ok>=3?"b":"c";}
+const STNAME={l:"verrouillée",n:"nouvelle",c:"en cours",b:"bases acquises",m:"maîtrisée",r:"à réviser"};
+const INTERVALS=[2,4,7,12,20,30];
+function masteryCheck(id){
+  const s=cs(id), c=COMP[id], last=s.tent.slice(-6);
+  const why=[];
+  if(last.length<4) why.push("au moins 4 essais récents");
+  const ok=last.filter(t=>t.ok).length; if(ok<Math.min(5,last.length)||ok<4) why.push("5 réussites sur les 6 derniers essais");
+  const fmts=new Set(last.filter(t=>t.ok).map(t=>t.fmt)); const avail=availFormats(id);
+  if(avail.size>=2 && fmts.size<2) why.push("réussir sous deux formats différents");
+  if(maxLevel(id)>=2 && !last.some(t=>t.ok&&t.niv>=2)) why.push("réussir un exercice de niveau 2 ou plus");
+  if(c.preuve && avail.has("ordre")+avail.has("trou")+avail.has("err")>0 && !s.tent.some(t=>t.ok&&["ordre","trou","err","papier"].includes(t.fmt))) why.push("réussir une question de production de preuve (ordre, trou, erreur)");
+  if(c.poids>=4 && PROB_BY[id].length && !PROB_BY[id].some(p=>(S.papier[p.id]||{}).score>=0.6)) why.push("rédiger sur papier un exercice long qui l'utilise (auto-évalué à 60 % ou plus)");
+  return why;
+}
+function availFormats(id){const f=new Set(ITEMS_BY[id].map(i=>i.type)); if(GEN_BY[id].length) f.add("calc"); f.delete("fiche"); f.delete("simu"); return f;}
+function maxLevel(id){return Math.max(1,...ITEMS_BY[id].map(i=>i.niveau||1),...GEN_BY[id].map(g=>g.niveaux||1));}
+function record(id,ok,fmt,niv,itemId){
+  const s=cs(id), t=todayStr();
+  s.tent.push({ok:!!ok,fmt,niv:niv||1,t}); if(s.tent.length>40) s.tent.shift();
+  s.n++; if(ok) s.ok++;
+  s.niv=ok?Math.min(3,s.niv+0.34):Math.max(1,s.niv-0.5);
+  if(fmt==="exemple"||fmt==="calc"){ if(ok) s.stage=Math.min(9,s.stage+1); else s.stage=Math.max(0,s.stage-1); }
+  if(itemId){const it=S.items[itemId]||(S.items[itemId]={n:0,ok:0,last:null}); it.n++; if(ok) it.ok++; it.last=t;}
+  if(s.maitrise){
+    if(s.due && dayNum(s.due)<=dayNum(t)){ // révision due
+      if(ok){ s.box=Math.min(INTERVALS.length-1,s.box+1); s.due=capDue(addDays(t,INTERVALS[s.box])); }
+      else { s.maitrise=false; s.box=Math.max(0,s.box-2); s.due=null; }
+    } else if(!ok){ s.due=addDays(t,1); }
+  } else if(masteryCheck(id).length===0){ s.maitrise=true; s.due=capDue(addDays(t,INTERVALS[s.box])); }
+  save();
+}
+function capDue(d){const ex=S.cfg.examen; if(dayNum(d)>=dayNum(ex)-1) return addDays(ex,-2)>todayStr()?addDays(ex,-2):addDays(todayStr(),1); return d;}
+
+// choix d'un exercice pour une compétence
+function pickItem(id,opts={}){
+  const s=cs(id), lvl=Math.round(s.niv), recent=s.tent.slice(-3).map(t=>t.fmt);
+  const cands=[];
+  for(const it of ITEMS_BY[id]){ if(it.type==="fiche") continue; if(opts.noSimu&&it.type==="simu") continue; if(opts.exclude&&opts.exclude.has(it.id)) continue;
+    const st=S.items[it.id]; let sc=0;
+    sc-=Math.abs((it.niveau||1)-lvl)*2; if(!st) sc+=3; else { sc-=st.ok*1.5; if(st.last===todayStr()) sc-=6; }
+    if(recent.includes(it.type)) sc-=1.5; if(it.type==="simu") sc-=1; if(opts.review&&PRODUCTION.has(it.type)) sc+=1.5;
+    if(opts.avoidFmt&&opts.avoidFmt.has(it.type)) sc-=4; if(opts.prefer&&opts.prefer.includes(it.type)) sc+=4; if(opts.minLevel&&(it.niveau||1)>=opts.minLevel) sc+=3;
+    cands.push({sc:sc+Math.random(),it});}
+  for(const g of GEN_BY[id]){ let sc=1-(recent.includes("calc")?1.5:0)-(recent.includes("exemple")?1.5:0); if(s.stage<3&&!opts.review) sc+=3; sc-=3*(opts.genUsed||0); if(opts.avoidFmt&&(opts.avoidFmt.has("calc")||opts.avoidFmt.has("exemple"))) sc-=4; if(opts.prefer) sc-=3; if(opts.minLevel&&(g.niveaux||1)>=opts.minLevel) sc+=2; cands.push({sc:sc+Math.random(),gen:g}); }
+  if(!cands.length) return null;
+  cands.sort((a,b)=>b.sc-a.sc);
+  const c=cands[0];
+  if(c.gen){ const seed=(Math.random()*2**31)|0; const niv=Math.max(1,Math.min(c.gen.niveaux||1,lvl)); return {type:c.gen.etapes===false||s.stage>=3||opts.review?"calc":"exemple",gen:c.gen.id,seed,niv,comp:id,stage:s.stage}; }
+  return c.it;
+}
+function frontier(){ // compétences à apprendre : pas encore « bases acquises », ouvertes ; celles déjà commencées d'abord
+  return ORDER.filter(id=>!base(id) && !locked(id) && COMP[id].ch!=="T")
+    .sort((a,b)=>{const ia=cs(a).n>0?1:0, ib=cs(b).n>0?1:0; if(ia!==ib) return ib-ia; return (COMP[b].poids-COMP[a].poids)*0.6+(ORDER.indexOf(a)-ORDER.indexOf(b))*0.08;});
+}
+function consolidation(){ // bases acquises mais pas encore maîtrisées : on vise ce qui manque pour la maîtrise
+  return ORDER.filter(id=>base(id)&&!cs(id).maitrise&&COMP[id].ch!=="T").sort((a,b)=>{const la=dayNum(lastSeen(a)), lb=dayNum(lastSeen(b)); return (la-lb)*0.5+(COMP[b].poids-COMP[a].poids);});
+}
+function lastSeen(id){const t=cs(id).tent; return t.length?t[t.length-1].t:"2000-01-01";}
+function needOpts(id){ // oriente le choix d'exercice vers le critère de maîtrise manquant
+  const why=masteryCheck(id).join(" "), o={};
+  if(/deux formats/.test(why)){ const okf=new Set(cs(id).tent.slice(-6).filter(t=>t.ok).map(t=>t.fmt)); o.avoidFmt=okf; }
+  if(/production/.test(why)) o.prefer=["ordre","trou","err"];
+  if(/niveau 2/.test(why)) o.minLevel=2;
+  return o;
+}
+function dueReviews(){const t=dayNum(todayStr()); return ORDER.filter(id=>cs(id).maitrise&&cs(id).due&&dayNum(cs(id).due)<=t).sort((a,b)=>COMP[b].poids-COMP[a].poids);}
+function buildSession(focus){
+  const q=[];
+  if(focus){ const c=focus; if(!cs(c).fiche) q.push({type:"fiche",comp:c}); const used=new Set(); let gu=0; for(let k=0;k<12&&q.length<7;k++){const it=pickItem(c,Object.assign({genUsed:gu,exclude:used},needOpts(c))); if(!it) continue; if(it.id){ if(used.has(it.id)) continue; used.add(it.id);} else gu+=0.6; q.push(Object.assign({},it,{comp:c}));} return q; }
+  const rev=dueReviews().slice(0,3);
+  rev.forEach(id=>{const it=pickItem(id,{review:true,noSimu:true}); if(it) q.push(Object.assign({},it,{comp:id,rev:true}));});
+  const cons=consolidation().slice(0,3);
+  cons.forEach(id=>{const it=pickItem(id,Object.assign({noSimu:true},needOpts(id))); if(it) q.push(Object.assign({},it,{comp:id}));});
+  // apprentissage : on continue la compétence commencée et on en introduit une nouvelle (au plus deux à la fois)
+  const fr=frontier(), started=fr.filter(id=>cs(id).n>0), fresh=fr.filter(id=>cs(id).n===0);
+  const learning=started.slice(0,2); if(learning.length<2&&fresh.length) learning.push(fresh[0]);
+  const blocks=[];
+  learning.forEach(id=>{const b=[]; if(!cs(id).fiche) b.push({type:"fiche",comp:id}); const n=cs(id).n===0?4:3; const used=new Set(); let gu=0; for(let k=0;k<8&&b.filter(x=>x.type!=="fiche").length<n;k++){const it=pickItem(id,{genUsed:gu,exclude:used}); if(!it) continue; if(it.id){ if(used.has(it.id)) continue; used.add(it.id);} else gu+=0.6; b.push(Object.assign({},it,{comp:id}));} blocks.push(b);});
+  if(ORDER.filter(id=>base(id)).length>=4){const it=pickItem("T1"); if(it) q.push(Object.assign({},it,{comp:"T1"}));}
+  const nBase=ORDER.filter(id=>base(id)).length;
+  let all;
+  if(nBase>=3){ // entrelacement des chapitres dès que quelques bases sont acquises ; une fiche reste avant son bloc
+    const firsts=blocks.map(b=>b[0]&&b[0].type==="fiche"?b.shift():null).filter(Boolean);
+    all=firsts.concat(shuffle(q.concat(blocks.flat())));
+  } else all=blocks.flat().concat(q);
+  return all.slice(0,14);
+}
+// =====================================================================================
+// Navigation
+// =====================================================================================
+const TABS=[["accueil","◉","Aujourd'hui"],["carte","▦","Carte"],["longs","✎","Exos longs"],["simus","∿","Simulations"],["test","⚑","Test"],["reglages","⚙","Réglages"]];
+let tab="accueil";
+function nav(){const n=document.getElementById("nav"); n.innerHTML=""; TABS.forEach(([k,ic,l])=>n.append(H("button",{class:tab===k?"on":"",onclick:()=>{tab=k;render();}},H("b",{},ic),l)));}
+function render(){nav(); window.scrollTo(0,0); ({accueil:vAccueil,carte:vCarte,longs:vLongs,simus:vSimus,test:vTest,reglages:vReglages})[tab]();}
+
+// =====================================================================================
+// Vue : aujourd'hui
+// =====================================================================================
+function stats(){
+  const ids=ORDER.filter(id=>COMP[id].ch!=="T"); const tot=ids.reduce((a,id)=>a+COMP[id].poids,0);
+  const m=ids.filter(id=>cs(id).maitrise); const w=m.reduce((a,id)=>a+COMP[id].poids,0);
+  return {n:ids.length,nm:m.length,pct:Math.round(100*w/tot)};
+}
+function vAccueil(){
+  const st=stats(), d=dayNum(S.cfg.examen)-dayNum(todayStr()), due=dueReviews(), fr=frontier();
+  app.innerHTML="";
+  app.append(H("h1",{},"Processus stochastiques"));
+  app.append(el(`<div class="row"><div class="kpi"><span class="mute small">Examen</span><b>${d>0?"J−"+d:"passé"}</b><span class="small">${frDate(S.cfg.examen)}</span></div><div class="kpi"><span class="mute small">Maîtrisé (pondéré par les annales)</span><b>${st.pct} %</b><span class="small">${st.nm} compétences sur ${st.n}</span></div></div>`));
+  const box=H("div",{class:"card"});
+  box.append(H("h3",{},"Séance du jour"));
+  const learn=fr.filter(id=>cs(id).n>0).slice(0,2).concat(fr.filter(id=>cs(id).n===0).slice(0,1)).slice(0,2).map(id=>`<b>${id}</b> ${rich(COMP[id].titre)}`).join("<br>");
+  box.append(el(`<p class="small">${due.length?`<b>${due.length}</b> compétence(s) à réviser aujourd'hui.<br>`:""}${learn?"À travailler : <br>"+learn:"Tout ce qui est ouvert est maîtrisé : passe aux exercices longs."}</p>`));
+  box.append(el(`<p class="small mute">Environ 15 minutes. Une réponse fausse n'est pas grave : c'est en se trompant puis en lisant le retour qu'on retient.</p>`));
+  box.append(H("button",{class:"btn wide",onclick:()=>runSession(buildSession())},"Commencer"));
+  app.append(box);
+  if(!S.test.avant) app.append(el(`<div class="card fb warn small"><b>Avant de commencer pour de bon :</b> fais le test « avant » (onglet Test, environ 1 h 30 sur papier). Il est normal d'y réussir peu ; il sert à mesurer ta progression fin janvier.</div>`));
+  // à revoir avant l'examen
+  const c=H("div",{class:"card"}); c.append(H("h3",{},"Ce qui reste avant l'examen"));
+  const rest=ORDER.filter(id=>COMP[id].ch!=="T"&&!cs(id).maitrise);
+  const strong=rest.filter(id=>COMP[id].poids>=4), weak=rest.filter(id=>COMP[id].poids<4);
+  const days=Math.max(1,d-3);
+  c.append(el(`<p class="small">${rest.length} compétences non maîtrisées, dont <b>${strong.length}</b> à fort poids aux annales. Il reste ${d>0?d:0} jours : au rythme d'une nouvelle compétence par jour, ${rest.length<=days?"c'est faisable, avec les 3 derniers jours pour les révisions.":"il faudra en voir deux certains jours, en priorité celles à fort poids."}</p>`));
+  const list=H("div",{});
+  strong.concat(weak).slice(0,12).forEach(id=>list.append(skillRow(id)));
+  c.append(list);
+  const sched=ORDER.filter(id=>cs(id).maitrise&&cs(id).due).sort((a,b)=>dayNum(cs(a).due)-dayNum(cs(b).due));
+  if(sched.length){c.append(H("h3",{},"Révisions programmées")); c.append(el(`<p class="small">${sched.map(id=>`${id} : ${frDate(cs(id).due)}`).join(" · ")}</p>`));}
+  app.append(c);
+  app.append(H("p",{class:"small"},H("button",{class:"btn ghost",onclick:()=>{tab="reglages";render();setTimeout(()=>{const x=document.getElementById("limites"); if(x) x.scrollIntoView();},50);}},"Limites de ce site : ce qu'il ne fait pas")));
+}
+function skillRow(id){
+  const c=COMP[id], s=status(id);
+  return H("div",{class:"skill",onclick:()=>vSkill(id)},H("span",{class:"dot "+s,title:STNAME[s]}),H("span",{class:"sid"},id),H("span",{style:"flex:1",html:rich(c.titre)}),H("span",{class:"stars"},"★".repeat(c.poids)));
+}
+
+// =====================================================================================
+// Vue : carte des compétences
+// =====================================================================================
+function vCarte(){
+  app.innerHTML="";
+  app.append(H("h1",{},"Carte des compétences"));
+  app.append(el(`<p class="small mute"><span class="dot n" style="display:inline-block"></span> nouvelle · <span class="dot c" style="display:inline-block"></span> en cours · <span class="dot b" style="display:inline-block"></span> bases acquises · <span class="dot m" style="display:inline-block"></span> maîtrisée · <span class="dot r" style="display:inline-block"></span> à réviser · <span class="dot l" style="display:inline-block"></span> verrouillée. ★ = poids aux annales.</p>`));
+  C.chapitres.forEach(ch=>{
+    const ids=ORDER.filter(id=>COMP[id].ch===ch.id); const m=ids.filter(id=>cs(id).maitrise).length;
+    const card=H("div",{class:"card"});
+    card.append(el(`<div><h3 style="margin-top:0">${esc(ch.titre)}</h3><div class="bar"><i style="width:${100*m/ids.length}%"></i></div><p class="small mute">${m}/${ids.length} maîtrisées${chapterOpen(ch.id)?"":" · ouvre le "+frDate(ch.ouverture)}</p></div>`));
+    ids.forEach(id=>card.append(skillRow(id)));
+    app.append(card);
+  });
+}
+function vSkill(id){
+  const c=COMP[id], s=cs(id), lk=locked(id);
+  app.innerHTML=""; window.scrollTo(0,0);
+  app.append(H("button",{class:"btn ghost",onclick:render},"← Retour"));
+  app.append(H("h1",{html:`<span class="sid">${id}</span> `+rich(c.titre)}));
+  app.append(el(`<p class="small"><span class="tag">${STNAME[status(id)]}</span><span class="stars">${"★".repeat(c.poids)}${"☆".repeat(5-c.poids)}</span> <span class="mute">${esc(c.ref||"")}</span></p>`));
+  app.append(H("div",{class:"card",html:rich(c.fiche)}));
+  if(c.enonce) app.append(H("div",{class:"card",html:"<b>Énoncé (poly)</b><br>"+rich(c.enonce)}));
+  if(c.deps.length) app.append(el(`<p class="small">Prérequis : ${c.deps.map(d=>`<b>${d}</b>`).join(", ")}</p>`));
+  if(s.n>0 && c.erreurs && c.erreurs.length){const d=H("details",{}); d.append(H("summary",{},"Erreurs classiques")); d.append(H("div",{class:"small",html:c.erreurs.map(e=>"• "+rich(e)).join("<br>")})); app.append(d);}
+  const why=masteryCheck(id);
+  app.append(el(`<div class="card small"><b>${s.maitrise?"Maîtrisée":"Pour la maîtriser"}</b>${s.maitrise?(s.due?" · prochaine révision : "+frDate(s.due):""):"<br>"+why.map(w=>"• "+esc(w)).join("<br>")}<br><span class="mute">${s.n} essais, ${s.ok} réussis.</span></div>`));
+  if(lk) app.append(el(`<p class="fb warn small">Verrouillée (${esc(lk)}). Tu peux quand même t'entraîner.</p>`));
+  app.append(H("button",{class:"btn wide",onclick:()=>runSession(buildSession(id),id)},"S'entraîner sur cette compétence"));
+  const probs=PROB_BY[id]; if(probs.length){app.append(H("h3",{},"Exercices longs qui l'utilisent")); probs.forEach(p=>app.append(H("div",{class:"skill",onclick:()=>vProbleme(p.id)},H("span",{class:"sid"},"✎"),H("span",{style:"flex:1",html:rich(p.titre)}))));}
+}
+
+// =====================================================================================
+// Séance
+// =====================================================================================
+let SESSION=null;
+function runSession(queue,focus){
+  if(!queue.length){alert("Rien à proposer pour l'instant."); return;}
+  SESSION={queue,i:0,ok:0,n:0,focus,res:[]};
+  step();
+}
+function step(){
+  const s=SESSION; app.innerHTML=""; window.scrollTo(0,0);
+  if(s.i>=s.queue.length) return finish();
+  const it=s.queue[s.i];
+  const pr=H("div",{class:"prog"}); s.queue.forEach((_,k)=>pr.append(H("i",{class:k<s.i?"d":k===s.i?"c":""}))); app.append(pr);
+  const top=H("div",{class:"row small"},H("button",{class:"btn ghost",onclick:()=>{if(confirm("Quitter la séance ? Les réponses déjà données sont enregistrées.")){SESSION=null;render();}}},"✕ Quitter"));
+  app.append(top);
+  const head=el(`<p class="small"><span class="tag">${it.comp}</span><span class="tag k">${FMTNAME[it.type]||it.type}</span>${it.rev?'<span class="tag">révision</span>':""}<span class="mute"> ${rich(COMP[it.comp].titre)}</span></p>`);
+  app.append(head);
+  const card=H("div",{class:"card"}); app.append(card);
+  const next=(res)=>{ // res: {ok, fmt, niv, graded}
+    if(res&&res.graded!==false){ s.n++; if(res.ok) s.ok++; s.res.push({comp:it.comp,ok:res.ok}); record(it.comp,res.ok,res.fmt||it.type,res.niv||it.niveau||1,it.id); }
+    const b=H("button",{class:"btn wide",onclick:()=>{s.i++; step();}},s.i+1<s.queue.length?"Continuer":"Terminer");
+    card.append(b); b.scrollIntoView({behavior:"smooth",block:"nearest"});
+  };
+  RENDER[it.type](card,it,next);
+}
+function finish(){
+  const s=SESSION; SESSION=null;
+  S.journal.push({d:todayStr(),n:s.n,ok:s.ok}); save();
+  app.innerHTML="";
+  app.append(H("h1",{},"Séance terminée"));
+  const by={}; s.res.forEach(r=>{by[r.comp]=by[r.comp]||{n:0,ok:0}; by[r.comp].n++; if(r.ok) by[r.comp].ok++;});
+  const c=H("div",{class:"card"});
+  c.append(el(`<p>${s.ok} bonne(s) réponse(s) sur ${s.n}.</p>`));
+  Object.entries(by).forEach(([id,r])=>{const why=masteryCheck(id); c.append(el(`<p class="small"><b>${id}</b> ${r.ok}/${r.n} — ${cs(id).maitrise?"maîtrisée ✓":"encore : "+esc(why[0]||"")}</p>`));});
+  app.append(c);
+  const sugg=C.problemes.filter(p=>p.comps.every(id=>base(id))&&!(S.papier[p.id])).slice(0,1)[0];
+  if(sugg){const d=H("div",{class:"card fb info"}); d.append(el(`<p class="small"><b>Exercice long conseillé</b> (sur papier, ${sugg.duree||30} min) : ${rich(sugg.titre)}. C'est ce format qui ressemble à l'examen.</p>`)); d.append(H("button",{class:"btn sec",onclick:()=>vProbleme(sugg.id)},"Ouvrir")); app.append(d);}
+  app.append(H("button",{class:"btn wide",onclick:()=>{tab="accueil";render();}},"Retour à l'accueil"));
+}
+
+// =====================================================================================
+// Rendu des exercices
+// =====================================================================================
+const RENDER={};
+RENDER.fiche=(card,it,next)=>{
+  const c=COMP[it.comp];
+  card.append(H("h3",{html:rich(c.titre)}));
+  card.append(H("div",{html:rich(c.fiche)}));
+  if(c.enonce) card.append(H("div",{class:"fb info small",html:"<b>Énoncé du poly</b> ("+esc(c.ref||"")+")<br>"+rich(c.enonce)}));
+  cs(it.comp).fiche=true; save();
+  next({graded:false});
+};
+function choiceBlock(card,it,next,fmt){
+  const go=()=>{
+    const opts=shuffle(it.choix.map((c,k)=>Object.assign({k},c)));
+    const btns=opts.map(o=>H("button",{class:"choice",html:rich(o.t),onclick:()=>pick(o)}));
+    btns.forEach(b=>card.append(b));
+    function pick(o){
+      btns.forEach((b,k)=>{b.disabled=true; if(opts[k].ok) b.classList.add("ok"); else if(opts[k]===o) b.classList.add("ko");});
+      const good=opts.find(x=>x.ok);
+      const fb=H("div",{class:"fb "+(o.ok?"ok":"ko"),html:(o.ok?"<b>Juste.</b> ":"<b>Non.</b> ")+rich(o.fb||"")+(!o.ok&&good.fb?"<br><br><b>La bonne réponse :</b> "+rich(good.fb):"")});
+      card.append(fb);
+      if(it.explication) card.append(H("div",{class:"small",html:rich(it.explication)}));
+      next({ok:!!o.ok,fmt});
+    }
+  };
+  if(["hyp","outil","cex"].includes(it.type)&&!it.direct){
+    const ta=H("textarea",{placeholder:"Avant de voir les choix, écris ta réponse en quelques mots (ou au moins dans ta tête)."});
+    const b=H("button",{class:"btn sec",onclick:()=>{b.remove(); ta.disabled=true; go();}},"Voir les choix");
+    card.append(ta,b);
+  } else go();
+}
+["qcm","hyp","cex","outil"].forEach(t=>RENDER[t]=(card,it,next)=>{ card.append(H("div",{html:rich(it.enonce)})); choiceBlock(card,it,next,t); });
+RENDER.trou=(card,it,next)=>{
+  card.append(H("div",{html:rich(it.enonce)}));
+  const pf=H("div",{class:"proof"});
+  (it.avant||[]).forEach(l=>pf.append(H("div",{class:"pl",html:rich(l)})));
+  const hole=H("div",{class:"pl hole"},"…… étape manquante ……"); pf.append(hole);
+  (it.apres||[]).forEach(l=>pf.append(H("div",{class:"pl",html:rich(l)})));
+  card.append(pf);
+  card.append(el(`<p class="small mute">Quelle ligne remplit le trou ?</p>`));
+  const wrapNext=(r)=>{ const good=it.choix.find(c=>c.ok); hole.innerHTML=rich(good.t); hole.classList.remove("hole"); hole.classList.add(r.ok?"ok":"ko"); next(r); };
+  choiceBlock(card,it,wrapNext,"trou");
+};
+RENDER.err=(card,it,next)=>{
+  card.append(H("div",{html:rich(it.enonce)}));
+  card.append(el(`<p class="small mute">Touche la ligne qui contient l'erreur.</p>`));
+  const pf=H("div",{class:"proof"}); card.append(pf);
+  const ls=it.lignes.map((l,k)=>H("button",{class:"pl",html:rich(l),onclick:()=>pick(k)}));
+  ls.forEach(b=>pf.append(b));
+  function pick(k){
+    ls.forEach(b=>b.disabled=true);
+    const ok=k===it.fausse; ls[it.fausse].classList.add(ok?"ok":"ko"); if(!ok) ls[k].classList.add("ko");
+    card.append(H("div",{class:"fb "+(ok?"ok":"ko"),html:(ok?"<b>Bien vu.</b> ":"<b>Non, l'erreur est à la ligne surlignée.</b> ")+rich(it.explication)}));
+    if(!ok && it.pourquoiPas && it.pourquoiPas[k]) card.append(H("div",{class:"small",html:"<b>La ligne que tu as choisie :</b> "+rich(it.pourquoiPas[k])}));
+    next({ok,fmt:"err"});
+  }
+};
+RENDER.ordre=(card,it,next)=>{
+  card.append(H("div",{html:rich(it.enonce)}));
+  card.append(el(`<p class="small mute">Touche les étapes dans l'ordre de la démonstration.</p>`));
+  const chosen=H("div",{class:"ordlist proof"}); card.append(chosen);
+  const pool=shuffle(it.etapes.map((t,k)=>({t,k})));
+  const seq=[];
+  const btns=pool.map(o=>{const b=H("button",{class:"pl",style:"border-color:var(--line)",html:rich(o.t),onclick:()=>{ if(b.classList.contains("used")) return; b.classList.add("used"); seq.push(o); chosen.append(H("div",{class:"pl",html:(seq.length)+". "+rich(o.t)})); if(seq.length===pool.length) val.disabled=false; }}); return b;});
+  const box=H("div",{}); btns.forEach(b=>box.append(b)); card.append(box);
+  const reset=H("button",{class:"btn ghost",onclick:()=>{seq.length=0; chosen.innerHTML=""; btns.forEach(b=>b.classList.remove("used")); val.disabled=true;}},"Recommencer");
+  const val=H("button",{class:"btn",disabled:true,onclick:()=>{
+    reset.remove(); val.remove(); box.remove();
+    const ok=seq.every((o,i)=>o.k===i);
+    [...chosen.children].forEach((d,i)=>d.classList.add(seq[i].k===i?"ok":"ko"));
+    const first=seq.findIndex((o,i)=>o.k!==i);
+    card.append(H("div",{class:"fb "+(ok?"ok":"ko"),html:(ok?"<b>Bon ordre.</b> ":"<b>Pas tout à fait</b> (première étape mal placée : n° "+(first+1)+"). Ordre correct :<br>"+it.etapes.map((t,i)=>(i+1)+". "+rich(t)).join("<br>")+"<br><br>")+rich(it.explication||"")}));
+    next({ok,fmt:"ordre"});
+  }},"Valider");
+  card.append(reset,val);
+};
+// réponses tapées (calcul)
+function answerInputs(rep){
+  const wrap=H("div",{}), inputs=[];
+  if(rep.type==="nombre"){ const i=H("input",{class:"ans",inputmode:"text",autocomplete:"off",autocapitalize:"off",placeholder:"ta réponse, ex. 3/8"}); inputs.push(i); wrap.append(i); }
+  else if(rep.type==="vecteur"){ rep.noms.forEach(n=>{wrap.append(H("label",{class:"lbl",html:rich(n)})); const i=H("input",{class:"ans",autocomplete:"off",autocapitalize:"off"}); inputs.push(i); wrap.append(i);}); }
+  else if(rep.type==="ensemble"){ rep.options.forEach(o=>{const cb=H("input",{type:"checkbox",value:o}); inputs.push(cb); wrap.append(H("label",{class:"chk"},cb,H("span",{html:rich(o)})));}); }
+  return {wrap,inputs,check(){
+    if(rep.type==="nombre"){ const r=PS.compare(inputs[0].value,rep.valeur); return r; }
+    if(rep.type==="vecteur"){ const rs=inputs.map((i,k)=>PS.compare(i.value,rep.valeurs[k])); if(rs.some(r=>r.illisible||r.vide)) return rs.find(r=>r.illisible||r.vide); rs.forEach((r,k)=>inputs[k].classList.add(r.ok?"ok":"ko")); return {ok:rs.every(r=>r.ok),approx:rs.some(r=>r.approx),msg:rs.find(r=>r.msg)&&rs.find(r=>r.msg).msg}; }
+    if(rep.type==="ensemble"){ const got=inputs.filter(c=>c.checked).map(c=>c.value).sort(), exp=rep.valeurs.slice().sort(); return {ok:JSON.stringify(got)===JSON.stringify(exp)}; }
+  }};
+}
+function instantiate(it){ const g=C.generateurs[it.gen]; return g.gen(PS.makeRng(it.seed),it.niv||1); }
+RENDER.calc=(card,it,next)=>{
+  const inst=it.gen?instantiate(it):it;
+  card.append(H("div",{html:rich(inst.enonce)}));
+  if(inst.reponse.type==="choix"){ return choiceBlock(card,Object.assign({type:"qcm"},inst,{choix:inst.reponse.choix,explication:inst.correction}),next,"calc"); }
+  const A=answerInputs(inst.reponse); card.append(A.wrap);
+  const msg=H("div",{}); card.append(msg);
+  const b=H("button",{class:"btn",onclick:()=>{
+    const r=A.check();
+    if(r.illisible||r.vide){ msg.innerHTML=`<div class="fb warn small">${esc(r.msg)}</div>`; return; }
+    b.remove(); A.inputs.forEach(i=>i.disabled=true); if(inst.reponse.type==="nombre") A.inputs[0].classList.add(r.ok?"ok":"ko");
+    msg.innerHTML=`<div class="fb ${r.ok?"ok":"ko"}"><b>${r.ok?"Juste.":"Non."}</b> ${r.msg?esc(r.msg):""}<br>${rich(inst.correction)}</div>`;
+    next({ok:r.ok,fmt:"calc",niv:it.niv});
+  }},"Valider");
+  card.append(b);
+};
+RENDER.exemple=(card,it,next)=>{
+  const stage=cs(it.comp).stage; if(stage>=3) return RENDER.calc(card,it,next);
+  it=Object.assign({},it,{stage});
+  const inst=instantiate(it), steps=inst.etapes||[];
+  const answerable=steps.map((s,k)=>s.r?k:-1).filter(k=>k>=0);
+  const nTodo=Math.min(answerable.length,it.stage||0); // effacement progressif : les dernières étapes d'abord
+  const todo=new Set(answerable.slice(answerable.length-nTodo));
+  card.append(el(`<p class="small mute">${nTodo===0?"Exemple résolu : lis chaque étape et vérifie que tu la comprends.":"Exemple partiellement résolu : complète les "+nTodo+" étape(s) encadrée(s)."}</p>`));
+  card.append(H("div",{html:rich(inst.enonce)}));
+  const checks=[];
+  steps.forEach((s,k)=>{
+    const d=H("div",{class:"step"+(todo.has(k)?" todo":""),html:rich(s.t)});
+    if(s.r){ if(todo.has(k)){ const A=answerInputs(s.r); d.append(A.wrap); checks.push({A,s,d}); } else d.append(H("div",{class:"small",html:"→ "+rich(s.sol)})); }
+    card.append(d);
+  });
+  const msg=H("div",{}); card.append(msg);
+  if(nTodo===0){ next({graded:false}); cs(it.comp).stage=Math.max(cs(it.comp).stage,1); save(); return; }
+  const b=H("button",{class:"btn",onclick:()=>{
+    const rs=checks.map(c=>c.A.check());
+    const bad=rs.find(r=>r.illisible||r.vide); if(bad){msg.innerHTML=`<div class="fb warn small">${esc(bad.msg)}</div>`; return;}
+    b.remove(); let all=true;
+    rs.forEach((r,k)=>{ const c=checks[k]; c.A.inputs.forEach(i=>{i.disabled=true; if(c.s.r.type==="nombre") i.classList.add(r.ok?"ok":"ko");}); if(!r.ok){all=false; c.d.append(H("div",{class:"small",html:"Attendu : "+rich(c.s.sol)}));} });
+    msg.innerHTML=`<div class="fb ${all?"ok":"ko"}"><b>${all?"Juste.":"Pas encore."}</b> ${rich(inst.correction||"")}</div>`;
+    next({ok:all,fmt:"exemple",niv:it.niv});
+  }},"Valider");
+  card.append(b);
+};
+RENDER.simu=(card,it,next)=>{
+  card.append(H("div",{html:rich(it.enonce)}));
+  const holder=H("div",{}); card.append(holder); SIMS[it.simu](holder,it.params||{});
+  if(it.choix){ const q=H("div",{html:"<br>"+rich(it.question)}); card.append(q); choiceBlock(card,Object.assign({},it,{type:"qcm"}),next,"simu"); }
+  else next({graded:false});
+};
+RENDER.papier=(card,it,next)=>{ const p=C.problemes.find(x=>x.id===it.prob); papierView(card,p,(score)=>next({ok:score>=0.6,fmt:"papier",niv:3})); };
+
+// =====================================================================================
+// Exercices longs (papier)
+// =====================================================================================
+function vLongs(){
+  app.innerHTML=""; app.append(H("h1",{},"Exercices longs"));
+  app.append(el(`<p class="small">Le format de l'examen. Rédige sur papier, sans regarder le cours, en temps limité. Ensuite seulement, compare avec le corrigé et coche honnêtement ce qui figure dans ta copie. Les bulles du reste du site entraînent à reconnaître ; ici, on entraîne à produire.</p>`));
+  C.problemes.forEach(p=>{
+    const r=S.papier[p.id]; const ready=p.comps.every(id=>base(id));
+    app.append(H("div",{class:"card",onclick:()=>vProbleme(p.id),style:"cursor:pointer"},
+      H("div",{html:`<b>${rich(p.titre)}</b><br><span class="small mute">${esc(p.source)} · ${p.duree} min · ${p.comps.join(", ")}</span><br><span class="small">${r?"Dernière note : "+Math.round(100*r.score)+" % ("+frDate(r.d)+")":ready?"Prérequis acquis : à tenter":"Prérequis pas encore tous acquis"}</span>`})));
+  });
+}
+function vProbleme(id){
+  const p=C.problemes.find(x=>x.id===id); app.innerHTML=""; window.scrollTo(0,0);
+  app.append(H("button",{class:"btn ghost",onclick:()=>{tab="longs";render();}},"← Exercices longs"));
+  const card=H("div",{class:"card"}); app.append(card);
+  papierView(card,p,(score)=>{ p.comps.forEach(c=>record(c,score>=0.6,"papier",3)); });
+}
+function papierView(card,p,done){
+  card.append(H("h2",{style:"margin-top:0",html:rich(p.titre)}));
+  card.append(el(`<p class="small mute">${esc(p.source)} · durée conseillée ${p.duree} min · compétences ${p.comps.join(", ")}</p>`));
+  card.append(H("div",{html:rich(p.enonce)}));
+  const ol=H("ol",{}); p.questions.forEach(q=>ol.append(H("li",{html:rich(q.q)}))); card.append(ol);
+  if(p.indications){const d=H("details",{}); d.append(H("summary",{},"Indications (à n'ouvrir qu'en cas de blocage)")); d.append(H("div",{class:"small",html:p.indications.map((x,i)=>"Q"+(x.q||i+1)+" : "+rich(x.t)).join("<br>")})); card.append(d);}
+  const b=H("button",{class:"btn wide",onclick:()=>{b.remove(); showCorr();}},"J'ai rédigé ma copie : voir le corrigé");
+  card.append(b);
+  function showCorr(){
+    const boxes=[];
+    card.append(el(`<p class="fb info small">Pour chaque question : lis le corrigé, puis coche chaque point <b>présent et justifié</b> dans ta copie. Une idée juste mais sans l'hypothèse vérifiée ne compte pas ; c'est ce que fait un correcteur.</p>`));
+    p.questions.forEach((q,k)=>{
+      const d=H("div",{class:"card"}); d.append(H("div",{html:`<b>Question ${k+1}</b>`}));
+      d.append(H("div",{class:"small",html:rich(q.corrige)}));
+      (q.criteres||[]).forEach(c=>{const cb=H("input",{type:"checkbox"}); boxes.push(cb); d.append(H("label",{class:"chk"},cb,H("span",{class:"small",html:rich(c)})));});
+      card.append(d);
+    });
+    const v=H("button",{class:"btn wide",onclick:()=>{
+      const sc=boxes.length?boxes.filter(x=>x.checked).length/boxes.length:0;
+      S.papier[p.id]={score:sc,d:todayStr()}; save(); v.remove();
+      card.append(H("div",{class:"fb "+(sc>=0.6?"ok":"ko"),html:`<b>${Math.round(100*sc)} %</b> des points de la grille. ${sc>=0.6?"Bien : cet exercice compte pour la maîtrise des compétences concernées.":"Note les points manqués, et refais cet exercice dans quelques jours sans regarder le corrigé."}`}));
+      done(sc);
+    }},"Enregistrer mon auto-correction");
+    card.append(v);
+  }
+}
+
+// =====================================================================================
+// Simulations
+// =====================================================================================
+function vSimus(){
+  app.innerHTML=""; app.append(H("h1",{},"Simulations"));
+  app.append(el(`<p class="small mute">Pour se faire une intuition. Chacune est reliée à une compétence et à une question précise.</p>`));
+  C.simulations.forEach(sm=>{const c=H("div",{class:"card"}); c.append(H("h3",{style:"margin-top:0",html:rich(sm.titre)})); c.append(H("div",{class:"small",html:rich(sm.texte)})); const hold=H("div",{}); c.append(hold); SIMS[sm.simu](hold,sm.params||{}); app.append(c);});
+}
+
+// =====================================================================================
+// Test avant / après (exercices d'annales réservés)
+// =====================================================================================
+function vTest(){
+  app.innerHTML=""; app.append(H("h1",{},"Test avant / après"));
+  app.append(el(`<div class="card small">Cinq exercices d'annales qui n'apparaissent nulle part ailleurs dans le site. Tu les fais une première fois maintenant (<b>avant</b>), sur papier, sans corrigé. Garde ta copie. Fin janvier, tu les refais (<b>après</b>) sur une nouvelle feuille, puis tu corriges les deux copies avec la même grille. L'écart mesure ce que le site t'a apporté.<br><br>Durée totale conseillée : 1 h 30 (environ 18 min par exercice). Il est normal de ne presque rien réussir au test avant.</div>`));
+  const t=S.test;
+  const state=!t.avant?"avant":!t.apres?"apres":"fini";
+  if(state!=="fini"){
+    const c=H("div",{class:"card"});
+    c.append(H("h2",{style:"margin-top:0"},state==="avant"?"Test avant":"Test après"));
+    if(state==="apres") c.append(el(`<p class="small">Test avant fait le ${frDate(t.avant.d)}. Conseillé : refaire le test après vers le ${frDate(addDays(S.cfg.examen,-5))}.</p>`));
+    C.test.forEach((ex,k)=>{c.append(H("h3",{html:`Exercice ${k+1} — ${rich(ex.titre)}`})); c.append(el(`<p class="small mute">${esc(ex.source)}</p>`)); c.append(H("div",{html:rich(ex.enonce)})); const ol=H("ol",{}); ex.questions.forEach(q=>ol.append(H("li",{html:rich(q.q)}))); c.append(ol);});
+    c.append(H("button",{class:"btn wide",onclick:()=>{ if(state==="avant"){ if(!confirm("Tu as fini ta copie du test avant ? Le corrigé ne sera montré qu'après le test après.")) return; t.avant={d:todayStr()}; } else { t.apres={d:todayStr(),notes:{}}; } save(); vTest(); }},state==="avant"?"J'ai terminé le test avant":"J'ai terminé le test après : corriger mes deux copies"));
+    app.append(c);
+  } else {
+    const c=H("div",{class:"card"}); c.append(H("h2",{style:"margin-top:0"},"Correction des deux copies"));
+    const boxes={avant:[],apres:[]};
+    C.test.forEach((ex,k)=>{
+      c.append(H("h3",{html:`Exercice ${k+1} — ${rich(ex.titre)}`}));
+      ex.questions.forEach((q,j)=>{
+        const d=H("div",{class:"card"}); d.append(H("div",{html:`<b>Q${j+1}.</b> `+rich(q.q)})); d.append(H("div",{class:"small",html:rich(q.corrige)}));
+        (q.criteres||[]).forEach((cr,m)=>{const key=k+"-"+j+"-"+m; const a=H("input",{type:"checkbox"}), b=H("input",{type:"checkbox"}); const n=t.apres.notes[key]||{}; a.checked=!!n.a; b.checked=!!n.b; boxes.avant.push(a); boxes.apres.push(b);
+          const upd=()=>{t.apres.notes[key]={a:a.checked,b:b.checked}; save(); score();}; a.onchange=upd; b.onchange=upd;
+          d.append(H("div",{class:"chk"},a,b,H("span",{class:"small",html:rich(cr)+" <span class='mute'>(1re case : copie avant, 2e : copie après)</span>"})));});
+        c.append(d);
+      });
+    });
+    const out=H("div",{class:"fb info"}); c.prepend(out);
+    function score(){const f=(arr)=>arr.length?Math.round(100*arr.filter(x=>x.checked).length/arr.length):0; out.innerHTML=`<b>Avant : ${f(boxes.avant)} %</b> · <b>Après : ${f(boxes.apres)} %</b> des points de la grille.`;}
+    score(); app.append(c);
+  }
+}
+
+// =====================================================================================
+// Réglages
+// =====================================================================================
+function vReglages(){
+  app.innerHTML=""; app.append(H("h1",{},"Réglages"));
+  const c=H("div",{class:"card"});
+  const di=H("input",{type:"date",class:"ans",value:S.cfg.examen,onchange:(e)=>{S.cfg.examen=e.target.value; save();}});
+  c.append(H("label",{class:"lbl"},"Date de l'examen"),di);
+  const cb=H("input",{type:"checkbox",onchange:(e)=>{S.cfg.toutOuvert=e.target.checked; save();}}); cb.checked=S.cfg.toutOuvert;
+  c.append(H("label",{class:"chk"},cb,H("span",{class:"small"},"Ouvrir tous les chapitres sans attendre le calendrier du cours (Poisson ouvre le 16/12, brownien le 13/01).")));
+  app.append(c);
+  const d=H("div",{class:"card"}); d.append(H("h3",{style:"margin-top:0"},"Sauvegarde"));
+  d.append(el(`<p class="small">Ta progression est gardée dans ce navigateur, sur cet appareil. Pour la transférer ou la sauvegarder, copie le texte ci-dessous et colle-le ailleurs.</p>`));
+  const ta=H("textarea",{}); ta.value=JSON.stringify(S); d.append(ta);
+  d.append(H("button",{class:"btn sec",onclick:()=>{try{const x=JSON.parse(ta.value); if(!x.comp) throw 0; S=x; save(); alert("Progression importée."); render();}catch(e){alert("Texte non reconnu.");}}},"Importer le texte collé"));
+  d.append(H("button",{class:"btn sec",onclick:()=>{ if(confirm("Effacer toute la progression ?")){S=blank(); save(); render();}}},"Tout effacer"));
+  app.append(d);
+  if(C.meta.limites){const l=H("div",{class:"card",id:"limites"}); l.append(H("h3",{style:"margin-top:0"},"Limites de ce site")); l.append(H("div",{class:"small",html:rich(C.meta.limites)})); app.append(l);}
+  app.append(el(`<div class="card small mute">Contenu : ${C.competences.length} compétences, ${C.items.length} exercices fixes, ${Object.keys(C.generateurs).length} générateurs paramétrés, ${C.problemes.length} exercices longs, ${C.simulations.length} simulations. Version du contenu : ${esc(C.meta.version)}.</div>`));
+}
+
+render();
+</script>
+</body>
+</html>

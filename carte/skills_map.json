@@ -1,0 +1,1148 @@
+[
+ {
+  "id": "F1",
+  "ch": "F",
+  "kind": "technique",
+  "title": "Espérance conditionnelle : règles de calcul",
+  "statement": "Tour : $E(E(X\\mid\\mathcal G))=E(X)$ ; sortir le $\\mathcal G$-mesurable ; $E(X\\mid\\mathcal G)=E(X)$ si $X$ indépendante de $\\mathcal G$ ; « gel » : si $X$ est $\\mathcal G$-mesurable et $Y$ indépendante de $\\mathcal G$, $E(f(X,Y)\\mid\\mathcal G)=\\varphi(X)$ avec $\\varphi(x)=E f(x,Y)$ (ch. 2).",
+  "ref": "§2.6-2.8",
+  "deps": [],
+  "errors": [
+   "Geler une variable sans vérifier l'indépendance de l'autre (ex. $E(\\sum_{k\\le N_t}Z_k\\mid N_t)=N_tE(Z_1)$ sans $N\\perp Z$).",
+   "Déduire $E(X\\mid Y)=E(X)$ de $\\mathrm{Cov}(X,Y)=0$.",
+   "Écrire $E(X\\mid\\mathcal G)$ comme un nombre, ou conditionner par un événement de probabilité nulle sans noyau."
+  ],
+  "formats": [
+   "Calcul",
+   "Trou",
+   "Err"
+  ],
+  "gen": "oui (sommes aléatoires, conditionnements discrets)",
+  "stars": 5,
+  "nf": 6,
+  "np": 4,
+  "refs": [
+   "E24 Ex1",
+   "E24 Pb",
+   "E25 Ex2",
+   "P24 Ex2",
+   "P25 Ex4",
+   "P25 Ex5",
+   "P26 Ex4"
+  ]
+ },
+ {
+  "id": "F2",
+  "ch": "F",
+  "kind": "théorème-outil",
+  "title": "Théorèmes limites comme outils : LGN, TLC, LLI, Borel-Cantelli, Jensen strict",
+  "statement": "LGN forte : i.i.d. **intégrables**. TLC : i.i.d. **de variance finie**. LLI : i.i.d. centrées de variance $\\sigma^2<\\infty$, $\\limsup S_n/\\sqrt{2n\\log\\log n}=\\sigma$ p.s. Borel-Cantelli : (1) $\\sum P(A_n)<\\infty\\Rightarrow P(\\limsup A_n)=0$ ; (2) **indépendants** et $\\sum P(A_n)=\\infty\\Rightarrow P(\\limsup A_n)=1$. Jensen strict : égalité ssi $X$ déterministe (fonction strictement convexe).",
+  "ref": "§1.6-1.8, §1.3",
+  "deps": [],
+  "errors": [
+   "Appliquer la LGN sans intégrabilité, ou le TLC pour conclure une convergence p.s.",
+   "Borel-Cantelli 2 sans indépendance.",
+   "Oublier la non-constance pour avoir l'inégalité stricte de Jensen (cascades E25 Q2).",
+   "LLI : oublier le centrage ou se tromper de normalisation $\\sqrt{2n\\log\\log n}$."
+  ],
+  "formats": [
+   "Outil",
+   "Hyp",
+   "CEx"
+  ],
+  "gen": "partiel (QCM d'hypothèses ; pas de calcul)",
+  "stars": 5,
+  "nf": 9,
+  "np": 5,
+  "refs": [
+   "E24 Ex1",
+   "E24 Pb",
+   "E25 Ex1",
+   "E25 Ex2",
+   "E25 Pb",
+   "P24 Ex1",
+   "P24 Ex3",
+   "P25 Ex1",
+   "P25 Ex5"
+  ]
+ },
+ {
+  "id": "F3",
+  "ch": "F",
+  "kind": "définition",
+  "title": "Uniforme intégrabilité",
+  "statement": "Critères : domination par une v.a. intégrable ; bornitude dans $L^p$, $p>1$ ; de la Vallée Poussin. U.i. + convergence en probabilité $\\Leftrightarrow$ convergence $L^1$.",
+  "ref": "§1.9",
+  "deps": [
+   "F2"
+  ],
+  "errors": [
+   "« Bornée dans $L^1$ donc u.i. » (faux).",
+   "« Converge p.s. donc converge dans $L^1$ » sans u.i."
+  ],
+  "formats": [
+   "CEx",
+   "Hyp",
+   "Outil"
+  ],
+  "gen": "QCM seulement",
+  "stars": 2,
+  "nf": 0,
+  "np": 3,
+  "refs": [
+   "P24 Ex1",
+   "P25 Ex1",
+   "P25 Ex5"
+  ]
+ },
+ {
+  "id": "F4",
+  "ch": "F",
+  "kind": "technique",
+  "title": "Vecteurs gaussiens : covariance, indépendance, lois conditionnelles",
+  "statement": "$X$ est gaussien ssi toute combinaison linéaire l'est ; stabilité affine ; **dans un vecteur gaussien**, composantes indépendantes $\\Leftrightarrow$ covariance nulle (Th. 3.2.1) ; loi conditionnelle gaussienne, moyenne affine en la condition, variance **déterministe** (§3.5).",
+  "ref": "Th. 3.2.1, 3.2.2, 3.3.1, §3.5",
+  "deps": [
+   "F1"
+  ],
+  "errors": [
+   "Composantes gaussiennes $\\Rightarrow$ vecteur gaussien (faux).",
+   "Covariance nulle $\\Rightarrow$ indépendance sans gaussianité **jointe**.",
+   "Égalité en loi des coordonnées $\\Rightarrow$ égalité en loi des vecteurs (remarque des correcteurs, partiel 2025).",
+   "Variance conditionnelle qui dépendrait de la valeur conditionnante."
+  ],
+  "formats": [
+   "Calcul",
+   "CEx",
+   "Trou",
+   "Papier"
+  ],
+  "gen": "oui (lois conditionnelles en dim. 2-3, covariances de marches gaussiennes, en rationnels)",
+  "stars": 4,
+  "nf": 1,
+  "np": 18,
+  "refs": [
+   "E24 Ex2",
+   "P24 Ex5",
+   "P25 Ex1",
+   "P26 Ex1",
+   "P26 Ex3"
+  ]
+ },
+ {
+  "id": "M1",
+  "ch": "M",
+  "kind": "définition",
+  "title": "Reconnaître et vérifier une (sur/sous-)martingale",
+  "statement": "Adaptée, intégrable, $E(M_{n+1}\\mid\\mathcal F_n)=M_n$. Catalogue : marche simple $S_n$, $S_n^2-n$, $e^{\\alpha S_n-n\\log\\cosh\\alpha}$, $Z_n/m^n$ (Galton-Watson), $(1+S_n)/(n+2)$ (Pólya), $h(X_n)$ avec $h$ harmonique, produits de v.a. indépendantes de moyenne 1, $E(X\\mid\\mathcal F_n)$ ; fonction convexe d'une martingale = sous-martingale (si intégrable).",
+  "ref": "§4.1-4.2, Lemme 4.2.1",
+  "deps": [
+   "F1"
+  ],
+  "errors": [
+   "Vérifier seulement $E(M_{n+1})=E(M_n)$.",
+   "Oublier intégrabilité ou adaptation, ou changer de filtration en cours de route.",
+   "Convexe d'une martingale sans vérifier l'intégrabilité."
+  ],
+  "formats": [
+   "Calcul",
+   "Err",
+   "Trou"
+  ],
+  "gen": "oui (trouver $\\beta$ ou un polynôme qui rend le processus martingale)",
+  "stars": 4,
+  "nf": 3,
+  "np": 3,
+  "refs": [
+   "E24 Pb",
+   "E25 Ex2",
+   "P25 Ex1",
+   "P25 Ex2",
+   "P25 Ex5"
+  ]
+ },
+ {
+  "id": "M2",
+  "ch": "M",
+  "kind": "définition",
+  "title": "Temps d'arrêt et tribu $\\mathcal F_T$",
+  "statement": "$\\{T\\le n\\}\\in\\mathcal F_n$ pour tout $n$ ; $\\mathcal F_T=\\{A: A\\cap\\{T\\le n\\}\\in\\mathcal F_n\\ \\forall n\\}$ (Lemme 4.6.1).",
+  "ref": "§4.4, Lemme 4.6.1",
+  "deps": [
+   "M1"
+  ],
+  "errors": [
+   "Dernier passage $\\max\\{n\\le N: S_n=0\\}$ pris pour un temps d'arrêt.",
+   "Temps qui regarde le futur ($\\min\\{n: S_n=S_{n+k}\\}$)."
+  ],
+  "formats": [
+   "Calcul",
+   "CEx"
+  ],
+  "gen": "oui (QCM générés : temps d'atteinte, de sortie, de dernier passage)",
+  "stars": 2,
+  "nf": 1,
+  "np": 1,
+  "refs": [
+   "E25 Pb",
+   "P24 Ex4"
+  ]
+ },
+ {
+  "id": "M3",
+  "ch": "M",
+  "kind": "théorème",
+  "title": "Théorème d'arrêt de Doob et ruine du joueur",
+  "statement": "(Th. 4.4.1) « $M^T$ est une martingale. Si $T$ vérifie l'une des trois conditions : (a) $T$ est borné ; (b) $T$ est fini p.s. et $(M_{n\\wedge T})_n$ est u.i. ; (c) $T$ est intégrable et $\\sup_n E(|M_n-M_{n-1}|\\mid\\mathcal F_{n-1})\\le C$ p.s. ; alors $M_T\\in L^1$ et $E(M_T)=E(M_0)$. » Application : $P(T_a<T_b)=\\frac{b}{b-a}$ et $E(T_a\\wedge T_b)=-ab$ pour la marche simple symétrique, $a<0<b$.",
+  "ref": "Th. 4.4.1, 4.4.7, 4.6.2",
+  "deps": [
+   "M1",
+   "M2",
+   "F3"
+  ],
+  "errors": [
+   "Marche simple en $T_b$ : $T_b<\\infty$ p.s. mais $E(S_{T_b})=b\\ne0$ — $(S_{n\\wedge T_b})$ n'est pas u.i.",
+   "Utiliser (c) avec $T$ fini p.s. mais non intégrable.",
+   "Sauter le passage par $n\\wedge T$ puis la limite (convergence dominée/monotone).",
+   "Sens de l'inégalité pour sur/sous-martingale."
+  ],
+  "formats": [
+   "Calcul",
+   "Hyp",
+   "CEx",
+   "Ordre",
+   "Outil",
+   "Papier"
+  ],
+  "gen": "oui (ruine symétrique et asymétrique, $E(T)$, paramètres $a,b,p$)",
+  "stars": 3,
+  "nf": 1,
+  "np": 8,
+  "refs": [
+   "E24 Ex2",
+   "P24 Ex1",
+   "P24 Ex4",
+   "P25 Ex3",
+   "P26 Ex2",
+   "P26 Ex4"
+  ]
+ },
+ {
+  "id": "M4",
+  "ch": "M",
+  "kind": "théorème",
+  "title": "Crochet, décomposition de Doob, formules de Wald",
+  "statement": "$\\langle M\\rangle_n=\\sum_{k\\le n}E((\\Delta M_k)^2\\mid\\mathcal F_{k-1})$, prévisible croissant, $M^2-\\langle M\\rangle$ martingale. (Th. 4.8.2) « Si $M$ est une martingale de carré intégrable et $T$ un temps d'arrêt fini p.s. tel que $\\langle M\\rangle_T\\in L^1$ alors $M_T\\in L^2$, $E(M_T)=E(M_0)$, $E(M_T^2)=E(M_0^2)+E(\\langle M\\rangle_T)$. »",
+  "ref": "§4.7, Th. 4.8.2",
+  "deps": [
+   "M3"
+  ],
+  "errors": [
+   "Confondre $\\langle M\\rangle$ (prévisible) et $\\sum(\\Delta M_k)^2$.",
+   "Croire que $M_T\\in L^2$ entraîne $\\langle M\\rangle_T\\in L^1$ (faux, partiel 2025 Ex 3.5)."
+  ],
+  "formats": [
+   "Calcul",
+   "Hyp",
+   "Trou"
+  ],
+  "gen": "oui (crochet et décomposition de Doob de processus simples, AR(1))",
+  "stars": 3,
+  "nf": 0,
+  "np": 12,
+  "refs": [
+   "P24 Ex2",
+   "P24 Ex3",
+   "P24 Ex4",
+   "P25 Ex1",
+   "P25 Ex2",
+   "P25 Ex3"
+  ]
+ },
+ {
+  "id": "M5",
+  "ch": "M",
+  "kind": "théorème",
+  "title": "Inégalités maximales de Doob",
+  "statement": "(Th. 4.7.2) Pour $X$ **sous-martingale positive** : $P(\\max_{k\\le n}X_k\\ge r)\\le E(X_n\\mathbf 1_{\\{\\max X_k\\ge r\\}})/r\\le E(X_n)/r$ ; pour $p>1$, $E(\\max_{k\\le n}X_k^p)\\le(\\frac{p}{p-1})^pE(X_n^p)$.",
+  "ref": "Th. 4.7.2",
+  "deps": [
+   "M1"
+  ],
+  "errors": [
+   "Appliquer à une martingale de signe quelconque sans passer à $|M_n|$.",
+   "Version $L^1$ ($p=1$) : n'existe pas, il faut $L\\log L$ (partiels 2025 et 2026)."
+  ],
+  "formats": [
+   "Hyp",
+   "Trou",
+   "Papier"
+  ],
+  "gen": "non (preuves)",
+  "stars": 3,
+  "nf": 0,
+  "np": 8,
+  "refs": [
+   "P25 Ex4",
+   "P25 Ex5",
+   "P26 Ex2",
+   "P26 Ex4"
+  ]
+ },
+ {
+  "id": "M6",
+  "ch": "M",
+  "kind": "théorème",
+  "title": "Convergence des martingales (les cinq théorèmes)",
+  "statement": "(4.8.3) surmartingale positive $\\Rightarrow$ converge p.s. vers $X_\\infty\\in L^1$, $L^1$ ssi u.i. ; (4.8.4) sous-martingale bornée dans $L^1$ (ssi $\\sup E(X_n^+)<\\infty$) $\\Rightarrow$ p.s., $L^1$ ssi u.i. ; (4.8.1) bornée dans $L^2$ $\\Rightarrow$ p.s. et $L^2$ ; (4.8.8) bornée dans $L^p$, $p>1$ $\\Rightarrow$ p.s. et $L^p$ ; (4.10.1) u.i. $\\Leftrightarrow$ fermée $\\Leftrightarrow$ p.s. et $L^1$.",
+  "ref": "Th. 4.8.1, 4.8.3, 4.8.4, 4.8.8, 4.10.1",
+  "deps": [
+   "M1",
+   "F3",
+   "M5"
+  ],
+  "errors": [
+   "« Martingale positive donc convergence $L^1$ » : Galton-Watson critique ($Z_n\\to0$, $E Z_n=1$), cascades $e_k\\to0$.",
+   "Identifier la limite par $E(M_\\infty)=E(M_0)$ sans u.i.",
+   "Oublier que la limite d'une suite d'entiers convergente est stationnaire (argument d'extinction)."
+  ],
+  "formats": [
+   "Hyp",
+   "CEx",
+   "Err",
+   "Outil",
+   "Papier"
+  ],
+  "gen": "non (preuves) ; QCM d'hypothèses générables",
+  "stars": 5,
+  "nf": 5,
+  "np": 10,
+  "refs": [
+   "E24 Pb",
+   "E25 Ex2",
+   "P24 Ex2",
+   "P24 Ex3",
+   "P24 Ex4",
+   "P25 Ex1",
+   "P25 Ex2",
+   "P26 Ex2"
+  ]
+ },
+ {
+  "id": "M7",
+  "ch": "M",
+  "kind": "théorème",
+  "title": "Martingales u.i./fermées et arrêt à temps quelconque",
+  "statement": "(Th. 4.10.2) « Si $M$ est u.i. alors pour tout temps d'arrêt $T$ quelconque, fini ou pas, $M_T=E(M_\\infty\\mid\\mathcal F_T)$. »",
+  "ref": "Th. 4.10.1, 4.10.2",
+  "deps": [
+   "M6",
+   "M2"
+  ],
+  "errors": [
+   "Utiliser $E(M_T)=E(M_0)$ pour $T$ infini avec probabilité positive sans u.i."
+  ],
+  "formats": [
+   "Hyp",
+   "Outil"
+  ],
+  "gen": "QCM seulement",
+  "stars": 0,
+  "nf": 0,
+  "np": 0,
+  "refs": []
+ },
+ {
+  "id": "M8",
+  "ch": "M",
+  "kind": "technique",
+  "title": "Arrêt optimal et enveloppe de Snell",
+  "statement": "Horizon fini $N$ : $U_N=X_N$, $U_n=\\max(X_n,E(U_{n+1}\\mid\\mathcal F_n))$ ; $T^*=\\inf\\{n:U_n=X_n\\}$ optimal. Recrutement : succès $g_N(m)=\\frac{m-1}{N}\\sum_{n=m}^N\\frac1{n-1}\\to 1/e$.",
+  "ref": "§4.5, Th. 4.5.3",
+  "deps": [
+   "M3"
+  ],
+  "errors": [
+   "Récurrence rétrograde faite dans le mauvais sens.",
+   "Arrêter au premier maximum au lieu de $U_n=X_n$."
+  ],
+  "formats": [
+   "Calcul",
+   "Ordre"
+  ],
+  "gen": "oui (petits problèmes à horizon fini, secrétaire avec $N$ petit)",
+  "stars": 0,
+  "nf": 0,
+  "np": 0,
+  "refs": []
+ },
+ {
+  "id": "M9",
+  "ch": "M",
+  "kind": "théorème",
+  "title": "LGN et TLC pour martingales, martingales rétrogrades",
+  "statement": "$M_n/\\langle M\\rangle_n\\to0$ p.s. sur $\\{\\langle M\\rangle_\\infty=\\infty\\}$ (partiel 2024) ; TLC (Th. 4.12.1) sous condition de Lindeberg et convergence de $\\langle M\\rangle_n/a_n^2$.",
+  "ref": "§4.11-4.12",
+  "deps": [
+   "M4",
+   "M6"
+  ],
+  "errors": [
+   "Oublier la condition de Lindeberg.",
+   "Normaliser par $n$ au lieu de $\\langle M\\rangle_n$."
+  ],
+  "formats": [
+   "Ordre",
+   "Trou",
+   "Papier"
+  ],
+  "gen": "non",
+  "stars": 3,
+  "nf": 0,
+  "np": 12,
+  "refs": [
+   "P24 Ex3",
+   "P26 Ex5"
+  ]
+ },
+ {
+  "id": "M10",
+  "ch": "M",
+  "kind": "modèle",
+  "title": "Modèles-types : Galton-Watson et urnes de Pólya",
+  "statement": "GW : $E Z_n=m^n$, extinction $q$ = plus petite racine de $g(s)=s$ dans $[0,1]$, $Z_n/m^n$ martingale positive. Pólya : proportion martingale bornée, limite uniforme (1 boule de chaque couleur, ajout de 1).",
+  "ref": "§2.11, §5.14.5, TD 5-7",
+  "deps": [
+   "M1",
+   "M6"
+  ],
+  "errors": [
+   "Prendre la racine $s=1$ pour $q$ quand $m>1$.",
+   "Oublier $m^n$ dans la renormalisation."
+  ],
+  "formats": [
+   "Calcul",
+   "Outil",
+   "Papier"
+  ],
+  "gen": "oui (moyennes, probabilités d'extinction rationnelles, lois de Pólya)",
+  "stars": 2,
+  "nf": 1,
+  "np": 2,
+  "refs": [
+   "E24 Pb",
+   "P24 Ex2"
+  ]
+ },
+ {
+  "id": "K1",
+  "ch": "K",
+  "kind": "définition",
+  "title": "Reconnaître une chaîne de Markov ; suite récurrente aléatoire",
+  "statement": "(Th. 5.5.1) $X_{n+1}=f(X_n,\\varepsilon_{n+1})$ avec $(\\varepsilon_n)$ i.i.d. **indépendante de $X_0$** est une CM. Fonction d'une CM : pas Markov en général.",
+  "ref": "Déf. 5.1.1, Th. 5.5.1",
+  "deps": [
+   "F1"
+  ],
+  "errors": [
+   "Supposer qu'une fonction d'une CM est une CM.",
+   "Oublier l'indépendance des innovations et de $X_0$."
+  ],
+  "formats": [
+   "Calcul",
+   "CEx"
+  ],
+  "gen": "oui (« Markov ou pas ? » sur transformations de marches)",
+  "stars": 4,
+  "nf": 4,
+  "np": 0,
+  "refs": [
+   "E24 Pb",
+   "E25 Pb"
+  ]
+ },
+ {
+  "id": "K2",
+  "ch": "K",
+  "kind": "théorème",
+  "title": "Propriété de Markov forte ; analyse au premier pas",
+  "statement": "(Th. 5.3.1) « $T$ temps d'arrêt. Sachant $\\{T<\\infty, X_T=x\\}$, $(X_{T+n})_n$ est une CM$(E,\\delta_x,P)$, indépendante de $\\mathcal F_T$. »",
+  "ref": "Th. 5.3.1",
+  "deps": [
+   "K1",
+   "M2"
+  ],
+  "errors": [
+   "L'appliquer en un temps qui n'est pas d'arrêt (dernier passage).",
+   "Oublier de conditionner par $\\{T<\\infty\\}$."
+  ],
+  "formats": [
+   "Hyp",
+   "Trou",
+   "Ordre",
+   "Outil"
+  ],
+  "gen": "non (preuves)",
+  "stars": 4,
+  "nf": 4,
+  "np": 0,
+  "refs": [
+   "E24 Ex2",
+   "E24 Pb",
+   "E25 Ex1",
+   "E25 Pb"
+  ]
+ },
+ {
+  "id": "K3",
+  "ch": "K",
+  "kind": "technique",
+  "title": "Classification des états (espace fini)",
+  "statement": "Classes de communication, classes closes ; récurrent $\\Leftrightarrow\\rho(x,x)=1\\Leftrightarrow G(x,x)=\\infty$ (Déf. 5.4.1). **En espace fini** : classe close $\\Leftrightarrow$ récurrente (positive) ; période = pgcd des $n$ tels que $P^n(x,x)>0$.",
+  "ref": "Déf. 5.4.1, Th. 5.13.1, 5.13.3",
+  "deps": [
+   "K1",
+   "K2"
+  ],
+  "errors": [
+   "Étendre « close $\\Rightarrow$ récurrente » à l'espace infini.",
+   "Période = longueur du plus court cycle (au lieu du pgcd).",
+   "Croire que $x\\to y$, $y$ récurrent entraîne $N_y=\\infty$ $P_x$-p.s. (TD 8, Ex. 2).",
+   "Lire $P(x,y)$ en colonne."
+  ],
+  "formats": [
+   "Calcul",
+   "CEx",
+   "Outil"
+  ],
+  "gen": "oui (matrices aléatoires, classes et périodes)",
+  "stars": 4,
+  "nf": 4,
+  "np": 0,
+  "refs": [
+   "E24 Ex2",
+   "E24 Pb",
+   "E25 Pb"
+  ]
+ },
+ {
+  "id": "K4",
+  "ch": "K",
+  "kind": "technique",
+  "title": "Récurrence/transience en espace infini",
+  "statement": "Marche simple sur $\\mathbb Z^d$ récurrente ssi $d\\le2$ ; naissance-mort récurrente ssi $\\sum_i \\frac{q_1\\cdots q_i}{p_1\\cdots p_i}=\\infty$ ; Foster (Th. 5.8.2) : $P$ irréductible, $V$ minorée, $F$ fini non vide, $\\varepsilon>0$, $PV<\\infty$ sur $F$, $PV\\le V-\\varepsilon$ sur $F^c$ $\\Rightarrow$ récurrente positive.",
+  "ref": "§5.4, §5.8, §5.14",
+  "deps": [
+   "K3",
+   "M3"
+  ],
+  "errors": [
+   "« Irréductible donc récurrente » en espace infini.",
+   "« Récurrente donc récurrente positive ».",
+   "Foster sans l'hypothèse $PV<\\infty$ sur $F$."
+  ],
+  "formats": [
+   "Hyp",
+   "CEx",
+   "Outil",
+   "Papier"
+  ],
+  "gen": "partiel (naissance-mort à paramètres)",
+  "stars": 4,
+  "nf": 4,
+  "np": 0,
+  "refs": [
+   "E24 Ex2",
+   "E24 Pb",
+   "E25 Pb"
+  ]
+ },
+ {
+  "id": "K5",
+  "ch": "K",
+  "kind": "technique",
+  "title": "Probabilités d'atteinte et d'absorption",
+  "statement": "(Th. 5.6.1) $a_F$ est la solution **positive minimale** de $a_F=1$ sur $F$, $a_F(x)=\\sum_y P(x,y)a_F(y)$ hors de $F$.",
+  "ref": "Th. 5.6.1, 5.6.5",
+  "deps": [
+   "K2"
+  ],
+  "errors": [
+   "En espace infini, prendre la solution $\\equiv1$ au lieu de la minimale.",
+   "Confondre $T_x$ (dès $n=0$) et $T_x^+$ (dès $n=1$).",
+   "Oublier une condition au bord."
+  ],
+  "formats": [
+   "Calcul",
+   "Trou",
+   "Outil"
+  ],
+  "gen": "oui (chaînes finies, ruine)",
+  "stars": 2,
+  "nf": 1,
+  "np": 1,
+  "refs": [
+   "E24 Ex2",
+   "P24 Ex1"
+  ]
+ },
+ {
+  "id": "K6",
+  "ch": "K",
+  "kind": "technique",
+  "title": "Temps moyens d'atteinte, nombre moyen de passages, temps de retour",
+  "statement": "(Th. 5.6.1) $m_F$ solution positive minimale dans $[0,\\infty]$ de $m_F=0$ sur $F$, $m_F(x)=1+\\sum_y P(x,y)m_F(y)$ hors de $F$. Kac : $E_x(T_x^+)=1/\\mu(x)$ pour $P$ irréductible récurrente positive de loi invariante $\\mu$.",
+  "ref": "Th. 5.6.1, Lemme 5.7.3, §5.7",
+  "deps": [
+   "K5",
+   "K7"
+  ],
+  "errors": [
+   "Oublier le « $1+$ ».",
+   "Appliquer Kac hors du cas irréductible récurrent positif.",
+   "Confondre temps d'atteinte et temps de retour."
+  ],
+  "formats": [
+   "Calcul",
+   "Trou"
+  ],
+  "gen": "oui",
+  "stars": 2,
+  "nf": 1,
+  "np": 0,
+  "refs": [
+   "E24 Ex2"
+  ]
+ },
+ {
+  "id": "K7",
+  "ch": "K",
+  "kind": "théorème",
+  "title": "Mesures et lois invariantes : calcul et structure",
+  "statement": "$\\mu=\\mu P$ (vecteur **ligne**). Irréductible récurrent : mesures invariantes toutes proportionnelles, chargent tous les états (Th. 5.7.5). Irréductible + loi invariante $\\Leftrightarrow$ récurrent positif, loi unique. Espace fini : combinaisons positives des lois portées par les classes de récurrence (Th. 5.13.1).",
+  "ref": "Déf. 5.7.1, Th. 5.7.5, 5.13.1",
+  "deps": [
+   "K3"
+  ],
+  "errors": [
+   "Résoudre $Pv=v$ (vecteur colonne).",
+   "Annoncer l'unicité pour une chaîne réductible.",
+   "Loi invariante $\\Rightarrow$ convergence de $X_n$ en loi (oublie l'apériodicité)."
+  ],
+  "formats": [
+   "Calcul",
+   "CEx",
+   "Hyp",
+   "Outil"
+  ],
+  "gen": "oui (en fractions exactes)",
+  "stars": 5,
+  "nf": 6,
+  "np": 0,
+  "refs": [
+   "E25 Pb"
+  ]
+ },
+ {
+  "id": "K8",
+  "ch": "K",
+  "kind": "théorème",
+  "title": "Réversibilité, bilan détaillé, critère de Kolmogorov",
+  "statement": "$\\mu(x)P(x,y)=\\mu(y)P(y,x)$ ; réversible $\\Rightarrow$ invariante (pas l'inverse) ; Kolmogorov (Th. 5.12.5) : produits égaux le long de tout cycle et dans le sens inverse ; bistochastique $\\Leftrightarrow$ mesure de comptage invariante.",
+  "ref": "Déf. 5.12.1, Th. 5.12.4, 5.12.5",
+  "deps": [
+   "K7"
+  ],
+  "errors": [
+   "Invariante $\\Rightarrow$ réversible.",
+   "Vérifier le bilan sur une seule paire d'états.",
+   "Oublier que $P(x,y)>0\\Rightarrow P(y,x)>0$ est nécessaire."
+  ],
+  "formats": [
+   "Calcul",
+   "CEx",
+   "Trou"
+  ],
+  "gen": "oui (naissance-mort, graphes pondérés)",
+  "stars": 4,
+  "nf": 5,
+  "np": 0,
+  "refs": [
+   "E24 Ex2",
+   "E25 Pb"
+  ]
+ },
+ {
+  "id": "K9",
+  "ch": "K",
+  "kind": "théorème",
+  "title": "Théorème ergodique (LGN pour les chaînes)",
+  "statement": "(Th. 5.9.2) « CM récurrente irréductible, de loi initiale quelconque : $\\frac{f(X_0)+\\cdots+f(X_{n-1})}{g(X_0)+\\cdots+g(X_{n-1})}\\to\\frac{\\mu f}{\\mu g}$ p.s. pour $f,g$ $\\mu$-intégrables, $\\mu g\\ne0$. »",
+  "ref": "Th. 5.9.2",
+  "deps": [
+   "K7",
+   "F2"
+  ],
+  "errors": [
+   "Exiger l'apériodicité (inutile pour la LGN).",
+   "Appliquer sans récurrence."
+  ],
+  "formats": [
+   "Calcul",
+   "Hyp",
+   "Outil"
+  ],
+  "gen": "oui (fréquences limites, motifs)",
+  "stars": 0,
+  "nf": 0,
+  "np": 0,
+  "refs": []
+ },
+ {
+  "id": "K10",
+  "ch": "K",
+  "kind": "théorème",
+  "title": "Convergence vers l'équilibre : apériodicité, variation totale, couplage",
+  "statement": "(Th. 5.10.6) « $P$ irréductible, récurrent positif, apériodique, de loi invariante $\\mu$ : $d_{VT}(\\nu P^n,\\mu)\\to0$ pour toute loi $\\nu$. » $d_{VT}(\\nu_1,\\nu_2)=\\frac12\\sum_x|\\nu_1(x)-\\nu_2(x)|$.",
+  "ref": "Th. 5.10.6, §5.13, annexe A",
+  "deps": [
+   "K7",
+   "K3"
+  ],
+  "errors": [
+   "Oublier l'apériodicité (chaîne de période 2 : $P^n$ oscille).",
+   "Confondre convergence au sens de Cesàro et usuelle.",
+   "Oublier le facteur $\\frac12$ dans $d_{VT}$."
+  ],
+  "formats": [
+   "Calcul",
+   "Hyp",
+   "CEx",
+   "Papier"
+  ],
+  "gen": "oui (périodes, limites de $P^n$, $d_{VT}$)",
+  "stars": 5,
+  "nf": 6,
+  "np": 0,
+  "refs": [
+   "E25 Pb"
+  ]
+ },
+ {
+  "id": "K11",
+  "ch": "K",
+  "kind": "technique",
+  "title": "Problème de Dirichlet, fonctions harmoniques, Green",
+  "statement": "(Th. 5.6.5) Sous $P_x(T_{\\partial D}<\\infty)=1$, $D,\\partial D$ finis non vides : $f(x)=E_x(g(X_{T_{\\partial D}}))$ est l'**unique** solution de $Lf=0$ sur $D$, $f=g$ sur $\\partial D$.",
+  "ref": "Th. 5.6.5",
+  "deps": [
+   "K2",
+   "M3"
+  ],
+  "errors": [
+   "Unicité sans finitude de $D$ ou sans sortie p.s.",
+   "Principe du maximum appliqué sur un domaine infini."
+  ],
+  "formats": [
+   "Ordre",
+   "Trou",
+   "Papier"
+  ],
+  "gen": "non",
+  "stars": 3,
+  "nf": 3,
+  "np": 0,
+  "refs": [
+   "E24 Ex2"
+  ]
+ },
+ {
+  "id": "K12",
+  "ch": "K",
+  "kind": "modèle",
+  "title": "Marches aléatoires sur $\\mathbb Z$ : ruine, Wald, oscillation, queues",
+  "statement": "Récurrence de la marche simple, $E(T_b)=\\infty$, Wald $E(S_\\tau)=E(\\tau)E(X_1)$ pour $\\tau$ intégrable, réduction d'un processus à une marche (ruine de l'assureur).",
+  "ref": "§5.14.2, TD 4, 8",
+  "deps": [
+   "M3",
+   "K4"
+  ],
+  "errors": [
+   "$T_b<\\infty$ p.s. donc $E(T_b)<\\infty$.",
+   "Wald avec $\\tau$ non intégrable."
+  ],
+  "formats": [
+   "Calcul",
+   "CEx",
+   "Papier"
+  ],
+  "gen": "oui (ruine, Wald)",
+  "stars": 4,
+  "nf": 4,
+  "np": 3,
+  "refs": [
+   "E25 Ex1",
+   "P24 Ex1",
+   "P25 Ex3"
+  ]
+ },
+ {
+  "id": "P1",
+  "ch": "P",
+  "kind": "technique",
+  "title": "Lois exponentielles et géométriques : amnésie, compétition",
+  "statement": "(Lemme 6.2.1) amnésie caractérise l'exponentielle ; (Lemme 6.11.7) $U\\sim\\mathrm{Exp}(\\lambda)$, $V\\sim\\mathrm{Exp}(\\mu)$ indépendantes : $\\min(U,V)\\sim\\mathrm{Exp}(\\lambda+\\mu)$, $P(\\min=U)=\\frac{\\lambda}{\\lambda+\\mu}$.",
+  "ref": "Lemmes 6.2.1, 6.11.7",
+  "deps": [],
+  "errors": [
+   "$P(U<V)=\\frac{\\mu}{\\lambda+\\mu}$ (inversion).",
+   "$\\min\\sim\\mathrm{Exp}(\\lambda\\mu)$.",
+   "Paramètre/moyenne confondus ($E=1/\\lambda$)."
+  ],
+  "formats": [
+   "Calcul",
+   "CEx"
+  ],
+  "gen": "oui",
+  "stars": 3,
+  "nf": 2,
+  "np": 0,
+  "refs": [
+   "E25 Pb"
+  ]
+ },
+ {
+  "id": "P2",
+  "ch": "P",
+  "kind": "théorème",
+  "title": "Processus de Poisson simple : caractérisations et lois",
+  "statement": "(Th. 6.5.2) équivalence comptage d'exponentielles i.i.d. / accroissements indépendants de lois $\\mathrm{Poi}(\\lambda(t_i-t_{i-1}))$ / Bernoulli infinitésimal. (Lemme 6.5.1) $T_n\\sim\\mathrm{Gamma}(n,\\lambda)$, $N_t\\sim\\mathrm{Poi}(\\lambda t)$, sachant $N_t=n$ les sauts sont les statistiques d'ordre de $n$ uniformes sur $[0,t]$.",
+  "ref": "Th. 6.5.2, Lemme 6.5.1",
+  "deps": [
+   "P1"
+  ],
+  "errors": [
+   "$N_s$ et $N_t$ indépendants (seuls les accroissements disjoints le sont).",
+   "$E(T_1\\mid N_t=n)=t/n$ au lieu de $t/(n+1)$.",
+   "Densité Gamma mal paramétrée."
+  ],
+  "formats": [
+   "Calcul",
+   "Hyp",
+   "CEx"
+  ],
+  "gen": "oui",
+  "stars": 3,
+  "nf": 3,
+  "np": 0,
+  "refs": [
+   "E24 Ex1",
+   "E25 Ex1"
+  ]
+ },
+ {
+  "id": "P3",
+  "ch": "P",
+  "kind": "théorème",
+  "title": "Markov forte, LGN et TLC pour le processus de Poisson",
+  "statement": "(Th. 6.4.2) sachant $\\{T<\\infty\\}$, $(N_{T+t}-N_T)_t$ est un PPS$(0,\\lambda)$ indépendant de $\\mathcal F_T$. (Th. 6.5.5) $N_t/t\\to\\lambda$ p.s., $\\sqrt t(N_t/t-\\lambda)\\to\\mathcal N(0,\\lambda)$.",
+  "ref": "Th. 6.4.2, 6.5.5",
+  "deps": [
+   "P2",
+   "K2",
+   "F2"
+  ],
+  "errors": [
+   "Variance limite $\\lambda^2$ au lieu de $\\lambda$.",
+   "LGN sur $N_t$ sans encadrement par $\\lfloor t\\rfloor$ ou par $T_{N_t}\\le t<T_{N_t+1}$."
+  ],
+  "formats": [
+   "Ordre",
+   "Trou",
+   "Outil"
+  ],
+  "gen": "partiel",
+  "stars": 3,
+  "nf": 2,
+  "np": 0,
+  "refs": [
+   "E24 Ex1",
+   "E25 Ex1"
+  ]
+ },
+ {
+  "id": "P4",
+  "ch": "P",
+  "kind": "technique",
+  "title": "Amincissement et superposition",
+  "statement": "Marquage i.i.d. de loi $\\mu$ : sous-processus indépendants, PPS d'intensités $\\lambda\\mu(j)$ ; superposition de PPS indépendants : PPS d'intensité somme.",
+  "ref": "§6.8, TD 11 Ex. 1",
+  "deps": [
+   "P2"
+  ],
+  "errors": [
+   "Oublier l'indépendance des sous-processus (résultat non intuitif)."
+  ],
+  "formats": [
+   "Calcul",
+   "CEx"
+  ],
+  "gen": "oui",
+  "stars": 0,
+  "nf": 0,
+  "np": 0,
+  "refs": []
+ },
+ {
+  "id": "P5",
+  "ch": "P",
+  "kind": "technique",
+  "title": "Processus de Poisson composé",
+  "statement": "$Z_t=\\sum_{k\\le N_t}X_k$ : $\\varphi_{Z_t}(\\theta)=e^{\\lambda t(\\varphi_X(\\theta)-1)}$, $E Z_t=\\lambda tE X$, $\\mathrm{Var}Z_t=\\lambda t\\,E(X^2)$.",
+  "ref": "Examens 2025 et 2026",
+  "deps": [
+   "P2",
+   "F1"
+  ],
+  "errors": [
+   "$\\mathrm{Var}Z_t=\\lambda t\\,\\mathrm{Var}X$ (oublie le terme $(EX)^2$).",
+   "Utiliser l'indépendance de $N$ et $X$ sans la citer."
+  ],
+  "formats": [
+   "Calcul",
+   "Err",
+   "Trou"
+  ],
+  "gen": "oui",
+  "stars": 3,
+  "nf": 2,
+  "np": 0,
+  "refs": [
+   "E24 Ex1",
+   "E25 Ex1"
+  ]
+ },
+ {
+  "id": "P6",
+  "ch": "P",
+  "kind": "technique",
+  "title": "Paradoxe de l'autobus",
+  "statement": "Intervalle contenant $t$ : longueur moyenne $\\to 2/\\lambda$ ; temps d'attente résiduel $\\sim\\mathrm{Exp}(\\lambda)$.",
+  "ref": "§6.7",
+  "deps": [
+   "P2",
+   "P1"
+  ],
+  "errors": [
+   "Répondre $1/\\lambda$ pour l'intervalle contenant $t$."
+  ],
+  "formats": [
+   "Calcul",
+   "CEx"
+  ],
+  "gen": "oui",
+  "stars": 0,
+  "nf": 0,
+  "np": 0,
+  "refs": []
+ },
+ {
+  "id": "P7",
+  "ch": "P",
+  "kind": "technique",
+  "title": "Chaînes de Markov à temps continu : générateur, non-explosion, invariance",
+  "statement": "Séjour en $x$ de loi $\\mathrm{Exp}(q(x))$, chaîne sautée $Q(x,y)/q(x)$ ; non-explosion (Lemme 6.3.1) : si $\\sum1/\\lambda_n=\\infty$ et horloges indépendantes, pas d'explosion ; loi invariante $\\mu Q=0$.",
+  "ref": "§6.9-6.13",
+  "deps": [
+   "P1",
+   "K7"
+  ],
+  "errors": [
+   "Loi invariante de la chaîne sautée prise pour celle du processus (il faut pondérer par $1/q(x)$).",
+   "Lignes du générateur qui ne somment pas à 0."
+  ],
+  "formats": [
+   "Calcul",
+   "CEx"
+  ],
+  "gen": "oui",
+  "stars": 0,
+  "nf": 0,
+  "np": 0,
+  "refs": []
+ },
+ {
+  "id": "P8",
+  "ch": "P",
+  "kind": "technique",
+  "title": "Poissonisation (coupons, Yule, Pólya poissonisée)",
+  "statement": "Rendre indépendants des compteurs multinomiaux en remplaçant un nombre fixe d'essais par un PPS ; collectionneur de coupons $E T=d\\sum_{i\\le d}1/i$.",
+  "ref": "§6.8, TD 11",
+  "deps": [
+   "P2",
+   "P4"
+  ],
+  "errors": [
+   "Oublier de dépoissoniser (relier temps aléatoire et nombre d'essais)."
+  ],
+  "formats": [
+   "Calcul",
+   "Papier"
+  ],
+  "gen": "partiel (coupons)",
+  "stars": 0,
+  "nf": 0,
+  "np": 0,
+  "refs": []
+ },
+ {
+  "id": "B1",
+  "ch": "B",
+  "kind": "définition",
+  "title": "Mouvement brownien : définition, caractérisation gaussienne, invariances",
+  "statement": "(Th. 7.1.1) « $X$ issu de 0, continu : $X$ est un MB ssi $X$ est gaussien, centré, de covariance $s\\wedge t$. » Scaling, inversion du temps, pont $B_t-tB_1$.",
+  "ref": "Déf. 7.0.1, Th. 7.1.1, Cor. 7.1.2, 7.4.2",
+  "deps": [
+   "F4"
+  ],
+  "errors": [
+   "Oublier la continuité des trajectoires dans la caractérisation.",
+   "Covariance du pont : $s\\wedge t$ au lieu de $s\\wedge t-st$."
+  ],
+  "formats": [
+   "Calcul",
+   "Hyp"
+  ],
+  "gen": "oui (covariances, lois conditionnelles)",
+  "stars": 0,
+  "nf": 0,
+  "np": 0,
+  "refs": []
+ },
+ {
+  "id": "B2",
+  "ch": "B",
+  "kind": "technique",
+  "title": "Martingales browniennes et temps d'atteinte",
+  "statement": "$B_t$, $B_t^2-t$, $e^{\\lambda B_t-\\lambda^2t/2}$ ; $P(T_a<T_b)=\\frac{b}{b-a}$, $E(T_a\\wedge T_b)=-ab$ ($a<0<b$) ; $E e^{-\\lambda T_a}=e^{-a\\sqrt{2\\lambda}}$ ($a>0$).",
+  "ref": "Th. 7.1.5, Cor. 7.3.2",
+  "deps": [
+   "B1",
+   "M3"
+  ],
+  "errors": [
+   "$E(T_a)<\\infty$ (il vaut $+\\infty$).",
+   "Arrêt de Doob en $T_a$ sans borne."
+  ],
+  "formats": [
+   "Calcul",
+   "Hyp",
+   "CEx"
+  ],
+  "gen": "oui",
+  "stars": 0,
+  "nf": 0,
+  "np": 0,
+  "refs": []
+ },
+ {
+  "id": "B3",
+  "ch": "B",
+  "kind": "théorème",
+  "title": "Principe de réflexion",
+  "statement": "(Cor. 7.5.2) $P(S_t\\ge a,B_t\\le b)=P(B_t\\ge2a-b)$ pour $a\\ge0$, $b\\le a$ ; $S_t\\overset{d}{=}|B_t|$.",
+  "ref": "Th. 7.5.1, Cor. 7.5.2",
+  "deps": [
+   "B1",
+   "P3"
+  ],
+  "errors": [
+   "$P(S_t\\ge a)=P(B_t\\ge a)$ (oublie le facteur 2)."
+  ],
+  "formats": [
+   "Calcul",
+   "Trou"
+  ],
+  "gen": "oui (réponses en fonction de $\\Phi$)",
+  "stars": 0,
+  "nf": 0,
+  "np": 0,
+  "refs": []
+ },
+ {
+  "id": "B4",
+  "ch": "B",
+  "kind": "théorème",
+  "title": "Propriétés des trajectoires (Blumenthal, LLI, non-dérivabilité)",
+  "statement": "(Th. 7.3.1) Blumenthal ; $\\limsup B_t=+\\infty$, $\\liminf B_t=-\\infty$ ; non monotone sur tout intervalle ; LLI (Th. 7.6.6).",
+  "ref": "Th. 7.3.1, 7.6.6",
+  "deps": [
+   "B1",
+   "F2"
+  ],
+  "errors": [
+   "En déduire $|B_t|\\to\\infty$ p.s. (faux : $\\liminf|B_t|=0$)."
+  ],
+  "formats": [
+   "CEx",
+   "Outil",
+   "Papier"
+  ],
+  "gen": "non",
+  "stars": 2,
+  "nf": 1,
+  "np": 0,
+  "refs": [
+   "E24 Ex1"
+  ]
+ },
+ {
+  "id": "T1",
+  "ch": "T",
+  "kind": "transverse",
+  "title": "Reconnaître l'outil face à une question d'annale",
+  "statement": "Choisir entre : martingale positive / bornée L², arrêt de Doob (et laquelle des trois conditions), Markov forte, LGN/LLI, Borel-Cantelli, Jensen, réversibilité, analyse au premier pas.",
+  "ref": "Annales",
+  "deps": [
+   "M3",
+   "M6",
+   "K2",
+   "K7",
+   "F2"
+  ],
+  "errors": [
+   "Choisir un outil dont une hypothèse échoue (ex. TLC pour une convergence p.s.)."
+  ],
+  "formats": [
+   "Outil"
+  ],
+  "gen": "non : questions découpées des annales (hors exercices réservés)",
+  "stars": 5,
+  "nf": 0,
+  "np": 0,
+  "refs": []
+ },
+ {
+  "id": "T2",
+  "ch": "T",
+  "kind": "transverse",
+  "title": "Rédiger une preuve complète",
+  "statement": "Justifier chaque hypothèse à l'endroit où on l'utilise, enchaîner les questions d'un problème, conclure.",
+  "ref": "Annales",
+  "deps": [
+   "T1"
+  ],
+  "errors": [
+   "Citer un théorème sans vérifier ses hypothèses.",
+   "Admettre une question précédente sans le dire."
+  ],
+  "formats": [
+   "Papier"
+  ],
+  "gen": "non : rédaction sur papier puis comparaison au corrigé",
+  "stars": 5,
+  "nf": 0,
+  "np": 0,
+  "refs": []
+ }
+]

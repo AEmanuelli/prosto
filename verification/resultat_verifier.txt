@@ -1,0 +1,48 @@
+{
+ "exact_fail": [
+  0,
+  []
+ ],
+ "mc_fail": [
+  0,
+  []
+ ],
+ "valid_fail": [
+  0,
+  []
+ ],
+ "consistency_fail": [
+  0,
+  []
+ ]
+}
+instances par générateur / recoupées par simulation :
+  K7-invariante            80 / 16
+  K6-kac                   40 / 8
+  K9-ergodique             40 / 8
+  K3-classes               80 / 16
+  K3-periode               80 / 80
+  K10-limite               80 / 36
+  K5-absorption            40 / 8
+  K6-temps                 40 / 8
+  K8-naissance-mort        80 / 80
+  M3-ruine                 80 / 16
+  M1-compensateur          80 / 24
+  M4-crochet               40 / 8
+  M10-gw                   80 / 16
+  M8-snell                 40 / 40
+  K12-wald                 40 / 8
+  P1-competition           80 / 16
+  P2-conditionnement       80 / 24
+  P2-lois                  80 / 48
+  P4-amincissement         40 / 24
+  P5-compose               40 / 8
+  P6-autobus               40 / 8
+  P7-cmtc                  40 / 8
+  P8-coupons               40 / 16
+  F1-somme                 80 / 16
+  F4-conditionnelle        80 / 24
+  B1-covariance            80 / 24
+  B2-sortie                40 / 8
+  B3-reflexion             40 / 8
+  M2-temps                 40 / 40

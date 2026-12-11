@@ -1,0 +1,407 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carte des compétences — Processus stochastiques</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+<style>
+:root{--ink:#1d2433;--mute:#5b6475;--line:#e3e6ec;--acc:#2f5bd3;--bg:#fafaf7;--warn:#b4521b}
+*{box-sizing:border-box} body{margin:0;font:16px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:760px;margin:auto;padding:18px 14px 60px}
+h1{font-size:1.45rem;margin:.2em 0} h2{font-size:1.1rem;margin:0;display:inline} h3{font-size:1rem;margin:0}
+.lead{color:var(--mute)} .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0}
+.box h4{margin:.1em 0 .4em} table{border-collapse:collapse;width:100%;font-size:.92rem} td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.chap{margin:18px 0} .chap>summary{cursor:pointer;list-style:none;padding:8px 0;border-bottom:2px solid var(--ink)}
+.share{float:right;color:var(--mute);font-size:.85rem;margin-top:3px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.card header{display:flex;gap:8px;align-items:baseline} .sid{font-weight:700;color:var(--acc);min-width:2.4em}
+.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:.85rem;color:var(--mute);margin:4px 0} .stars{color:#c58a00;letter-spacing:1px}
+.kind{border:1px solid var(--line);border-radius:8px;padding:0 6px}
+.stmt{margin:.5em 0} .ref{display:block;font-size:.8rem;color:var(--mute)}
+.chip{display:inline-block;border:1px solid var(--acc);color:var(--acc);border-radius:10px;padding:0 7px;font-size:.82rem;text-decoration:none;margin:1px}
+.fmt{display:inline-block;background:#eef2fb;border-radius:8px;padding:0 6px;margin:1px;font-size:.8rem}
+details>summary{cursor:pointer} .small{font-size:.86rem;color:#384050} li{margin:.25em 0}
+.flag{border-left:4px solid var(--warn)}
+</style></head><body><main>
+<h1>Carte des compétences — Processus stochastiques</h1>
+<p class="lead">Brouillon à corriger. Sources : poly (version du 2 octobre 2026), TD 1 à 13 et corrigés, examens 2024-2025 et 2025-2026, partiels 2024 à 2026. Les références « Th. » renvoient au poly. Poids : ★ calculés à partir du nombre de sous-questions d'annales qui mobilisent la compétence (examens finaux comptés ×4 par rapport aux partiels).</p>
+
+<div class="box flag"><h4>Ce que disent les annales</h4><ul>
+<li><b>L'examen final est fait de problèmes de preuve sur des modèles « déguisés »</b> (urne de Pólya, cascades, ruine de l'assureur, temps forts de stationnarité). Les calculs explicites ne représentent qu'environ une sous-question sur dix. Les exercices de calcul paramétré serviront d'échauffement ; l'essentiel de l'entraînement doit porter sur les formats de preuve et sur la rédaction papier.</li>
+<li><b>Jamais tombés</b> dans les annales : arrêt optimal et enveloppe de Snell, générateur des chaînes à temps continu, Metropolis, critère de Foster, paradoxe de l'autobus. Je propose de les garder avec un poids faible.</li>
+<li><b>Calendrier</b> : Poisson commence le 16/12, le brownien le 13/01 et le TD 13 tombe le 22/01, trois jours avant l'examen. Ces chapitres s'ouvriraient au fil du cours.</li>
+<li>Petit échantillon : deux examens finaux seulement. Les pourcentages ci-dessous sont indicatifs.</li>
+<li>Manques : pas de corrigé du TD 12. Le TD 8 Ex. 4 reprend mot pour mot l'examen 2024-2025 Ex. 2 (questions 1 à 3).</li>
+</ul>
+<table><tr><th>Chapitre</th><th>Examens finaux</th><th>Partiels</th></tr><tr><td>Outils transverses (ch. 1-3)</td><td>20 %</td><td>33 %</td></tr><tr><td>Martingales à temps discret (ch. 4)</td><td>14 %</td><td>62 %</td></tr><tr><td>Chaînes de Markov à temps discret (ch. 5)</td><td>53 %</td><td>4 %</td></tr><tr><td>Processus de Poisson et chaînes à temps continu (ch. 6)</td><td>11 %</td><td>0 %</td></tr><tr><td>Mouvement brownien (ch. 7)</td><td>1 %</td><td>0 %</td></tr></table>
+<p class="small">Part des sous-questions (comptées par compétence mobilisée) ; les partiels ne couvrent que les chapitres 1 à 4.</p></div>
+
+<details class="chap" open><summary><h2>Outils transverses (ch. 1-3)</h2><span class="share">examens 20 % · partiels 33 %</span></summary><article id="F1" class="card">
+<header><span class="sid">F1</span><h3>Espérance conditionnelle : règles de calcul</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★★★</span>
+<span class="cnt">examens : 6 · partiels : 4</span><span class="kind">technique</span></div>
+<p class="stmt">Tour : $E(E(X\mid\mathcal G))=E(X)$ ; sortir le $\mathcal G$-mesurable ; $E(X\mid\mathcal G)=E(X)$ si $X$ indépendante de $\mathcal G$ ; « gel » : si $X$ est $\mathcal G$-mesurable et $Y$ indépendante de $\mathcal G$, $E(f(X,Y)\mid\mathcal G)=\varphi(X)$ avec $\varphi(x)=E f(x,Y)$ (ch. 2). <span class="ref">Poly : §2.6-2.8</span></p>
+<p><b>Prérequis</b> <i>aucun</i></p>
+<details><summary>Erreurs classiques (3)</summary><ul><li>Geler une variable sans vérifier l'indépendance de l'autre (ex. $E(\sum_{k\le N_t}Z_k\mid N_t)=N_tE(Z_1)$ sans $N\perp Z$).</li><li>Déduire $E(X\mid Y)=E(X)$ de $\mathrm{Cov}(X,Y)=0$.</li><li>Écrire $E(X\mid\mathcal G)$ comme un nombre, ou conditionner par un événement de probabilité nulle sans noyau.</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Ex1, E24 Pb, E25 Ex2, P24 Ex2, P25 Ex4, P25 Ex5, P26 Ex4</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">compléter une étape</span> <span class="fmt">erreur dans une preuve</span><br><b>Génération automatique</b> : oui (sommes aléatoires, conditionnements discrets)</p>
+</article><article id="F2" class="card">
+<header><span class="sid">F2</span><h3>Théorèmes limites comme outils : LGN, TLC, LLI, Borel-Cantelli, Jensen strict</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★★★</span>
+<span class="cnt">examens : 9 · partiels : 5</span><span class="kind">théorème-outil</span></div>
+<p class="stmt">LGN forte : i.i.d. <b>intégrables</b>. TLC : i.i.d. <b>de variance finie</b>. LLI : i.i.d. centrées de variance $\sigma^2&lt;\infty$, $\limsup S_n/\sqrt{2n\log\log n}=\sigma$ p.s. Borel-Cantelli : (1) $\sum P(A_n)&lt;\infty\Rightarrow P(\limsup A_n)=0$ ; (2) <b>indépendants</b> et $\sum P(A_n)=\infty\Rightarrow P(\limsup A_n)=1$. Jensen strict : égalité ssi $X$ déterministe (fonction strictement convexe). <span class="ref">Poly : §1.6-1.8, §1.3</span></p>
+<p><b>Prérequis</b> <i>aucun</i></p>
+<details><summary>Erreurs classiques (4)</summary><ul><li>Appliquer la LGN sans intégrabilité, ou le TLC pour conclure une convergence p.s.</li><li>Borel-Cantelli 2 sans indépendance.</li><li>Oublier la non-constance pour avoir l'inégalité stricte de Jensen (cascades E25 Q2).</li><li>LLI : oublier le centrage ou se tromper de normalisation $\sqrt{2n\log\log n}$.</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Ex1, E24 Pb, E25 Ex1, E25 Ex2, E25 Pb, P24 Ex1, P24 Ex3, P25 Ex1, P25 Ex5</p>
+<p class="small"><b>Formats</b> <span class="fmt">reconnaître l'outil</span> <span class="fmt">hypothèse manquante</span> <span class="fmt">contre-exemple</span><br><b>Génération automatique</b> : partiel (QCM d'hypothèses ; pas de calcul)</p>
+</article><article id="F3" class="card">
+<header><span class="sid">F3</span><h3>Uniforme intégrabilité</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★☆☆☆</span>
+<span class="cnt">examens : 0 · partiels : 3</span><span class="kind">définition</span></div>
+<p class="stmt">Critères : domination par une v.a. intégrable ; bornitude dans $L^p$, $p&gt;1$ ; de la Vallée Poussin. U.i. + convergence en probabilité $\Leftrightarrow$ convergence $L^1$. <span class="ref">Poly : §1.9</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#F2">F2</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>« Bornée dans $L^1$ donc u.i. » (faux).</li><li>« Converge p.s. donc converge dans $L^1$ » sans u.i.</li></ul></details>
+<p class="small"><b>Annales</b> : P24 Ex1, P25 Ex1, P25 Ex5</p>
+<p class="small"><b>Formats</b> <span class="fmt">contre-exemple</span> <span class="fmt">hypothèse manquante</span> <span class="fmt">reconnaître l'outil</span><br><b>Génération automatique</b> : QCM seulement</p>
+</article><article id="F4" class="card">
+<header><span class="sid">F4</span><h3>Vecteurs gaussiens : covariance, indépendance, lois conditionnelles</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★★☆</span>
+<span class="cnt">examens : 1 · partiels : 18</span><span class="kind">technique</span></div>
+<p class="stmt">$X$ est gaussien ssi toute combinaison linéaire l'est ; stabilité affine ; <b>dans un vecteur gaussien</b>, composantes indépendantes $\Leftrightarrow$ covariance nulle (Th. 3.2.1) ; loi conditionnelle gaussienne, moyenne affine en la condition, variance <b>déterministe</b> (§3.5). <span class="ref">Poly : Th. 3.2.1, 3.2.2, 3.3.1, §3.5</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#F1">F1</a></p>
+<details><summary>Erreurs classiques (4)</summary><ul><li>Composantes gaussiennes $\Rightarrow$ vecteur gaussien (faux).</li><li>Covariance nulle $\Rightarrow$ indépendance sans gaussianité <b>jointe</b>.</li><li>Égalité en loi des coordonnées $\Rightarrow$ égalité en loi des vecteurs (remarque des correcteurs, partiel 2025).</li><li>Variance conditionnelle qui dépendrait de la valeur conditionnante.</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Ex2, P24 Ex5, P25 Ex1, P26 Ex1, P26 Ex3</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">contre-exemple</span> <span class="fmt">compléter une étape</span> <span class="fmt">rédaction papier</span><br><b>Génération automatique</b> : oui (lois conditionnelles en dim. 2-3, covariances de marches gaussiennes, en rationnels)</p>
+</article></details><details class="chap" open><summary><h2>Martingales à temps discret (ch. 4)</h2><span class="share">examens 14 % · partiels 62 %</span></summary><article id="M1" class="card">
+<header><span class="sid">M1</span><h3>Reconnaître et vérifier une (sur/sous-)martingale</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★★☆</span>
+<span class="cnt">examens : 3 · partiels : 3</span><span class="kind">définition</span></div>
+<p class="stmt">Adaptée, intégrable, $E(M_{n+1}\mid\mathcal F_n)=M_n$. Catalogue : marche simple $S_n$, $S_n^2-n$, $e^{\alpha S_n-n\log\cosh\alpha}$, $Z_n/m^n$ (Galton-Watson), $(1+S_n)/(n+2)$ (Pólya), $h(X_n)$ avec $h$ harmonique, produits de v.a. indépendantes de moyenne 1, $E(X\mid\mathcal F_n)$ ; fonction convexe d'une martingale = sous-martingale (si intégrable). <span class="ref">Poly : §4.1-4.2, Lemme 4.2.1</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#F1">F1</a></p>
+<details><summary>Erreurs classiques (3)</summary><ul><li>Vérifier seulement $E(M_{n+1})=E(M_n)$.</li><li>Oublier intégrabilité ou adaptation, ou changer de filtration en cours de route.</li><li>Convexe d'une martingale sans vérifier l'intégrabilité.</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Pb, E25 Ex2, P25 Ex1, P25 Ex2, P25 Ex5</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">erreur dans une preuve</span> <span class="fmt">compléter une étape</span><br><b>Génération automatique</b> : oui (trouver $\beta$ ou un polynôme qui rend le processus martingale)</p>
+</article><article id="M2" class="card">
+<header><span class="sid">M2</span><h3>Temps d'arrêt et tribu $\mathcal F_T$</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★☆☆☆</span>
+<span class="cnt">examens : 1 · partiels : 1</span><span class="kind">définition</span></div>
+<p class="stmt">$\{T\le n\}\in\mathcal F_n$ pour tout $n$ ; $\mathcal F_T=\{A: A\cap\{T\le n\}\in\mathcal F_n\ \forall n\}$ (Lemme 4.6.1). <span class="ref">Poly : §4.4, Lemme 4.6.1</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#M1">M1</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>Dernier passage $\max\{n\le N: S_n=0\}$ pris pour un temps d'arrêt.</li><li>Temps qui regarde le futur ($\min\{n: S_n=S_{n+k}\}$).</li></ul></details>
+<p class="small"><b>Annales</b> : E25 Pb, P24 Ex4</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">contre-exemple</span><br><b>Génération automatique</b> : oui (QCM générés : temps d'atteinte, de sortie, de dernier passage)</p>
+</article><article id="M3" class="card">
+<header><span class="sid">M3</span><h3>Théorème d'arrêt de Doob et ruine du joueur</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★☆☆</span>
+<span class="cnt">examens : 1 · partiels : 8</span><span class="kind">théorème</span></div>
+<p class="stmt">(Th. 4.4.1) « $M^T$ est une martingale. Si $T$ vérifie l'une des trois conditions : (a) $T$ est borné ; (b) $T$ est fini p.s. et $(M_{n\wedge T})_n$ est u.i. ; (c) $T$ est intégrable et $\sup_n E(|M_n-M_{n-1}|\mid\mathcal F_{n-1})\le C$ p.s. ; alors $M_T\in L^1$ et $E(M_T)=E(M_0)$. » Application : $P(T_a&lt;T_b)=\frac{b}{b-a}$ et $E(T_a\wedge T_b)=-ab$ pour la marche simple symétrique, $a&lt;0&lt;b$. <span class="ref">Poly : Th. 4.4.1, 4.4.7, 4.6.2</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#M1">M1</a> <a class="chip" href="#M2">M2</a> <a class="chip" href="#F3">F3</a></p>
+<details><summary>Erreurs classiques (4)</summary><ul><li>Marche simple en $T_b$ : $T_b&lt;\infty$ p.s. mais $E(S_{T_b})=b\ne0$ — $(S_{n\wedge T_b})$ n'est pas u.i.</li><li>Utiliser (c) avec $T$ fini p.s. mais non intégrable.</li><li>Sauter le passage par $n\wedge T$ puis la limite (convergence dominée/monotone).</li><li>Sens de l'inégalité pour sur/sous-martingale.</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Ex2, P24 Ex1, P24 Ex4, P25 Ex3, P26 Ex2, P26 Ex4</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">hypothèse manquante</span> <span class="fmt">contre-exemple</span> <span class="fmt">remettre en ordre</span> <span class="fmt">reconnaître l'outil</span> <span class="fmt">rédaction papier</span><br><b>Génération automatique</b> : oui (ruine symétrique et asymétrique, $E(T)$, paramètres $a,b,p$)</p>
+</article><article id="M4" class="card">
+<header><span class="sid">M4</span><h3>Crochet, décomposition de Doob, formules de Wald</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★☆☆</span>
+<span class="cnt">examens : 0 · partiels : 12</span><span class="kind">théorème</span></div>
+<p class="stmt">$\langle M\rangle_n=\sum_{k\le n}E((\Delta M_k)^2\mid\mathcal F_{k-1})$, prévisible croissant, $M^2-\langle M\rangle$ martingale. (Th. 4.8.2) « Si $M$ est une martingale de carré intégrable et $T$ un temps d'arrêt fini p.s. tel que $\langle M\rangle_T\in L^1$ alors $M_T\in L^2$, $E(M_T)=E(M_0)$, $E(M_T^2)=E(M_0^2)+E(\langle M\rangle_T)$. » <span class="ref">Poly : §4.7, Th. 4.8.2</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#M3">M3</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>Confondre $\langle M\rangle$ (prévisible) et $\sum(\Delta M_k)^2$.</li><li>Croire que $M_T\in L^2$ entraîne $\langle M\rangle_T\in L^1$ (faux, partiel 2025 Ex 3.5).</li></ul></details>
+<p class="small"><b>Annales</b> : P24 Ex2, P24 Ex3, P24 Ex4, P25 Ex1, P25 Ex2, P25 Ex3</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">hypothèse manquante</span> <span class="fmt">compléter une étape</span><br><b>Génération automatique</b> : oui (crochet et décomposition de Doob de processus simples, AR(1))</p>
+</article><article id="M5" class="card">
+<header><span class="sid">M5</span><h3>Inégalités maximales de Doob</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★☆☆</span>
+<span class="cnt">examens : 0 · partiels : 8</span><span class="kind">théorème</span></div>
+<p class="stmt">(Th. 4.7.2) Pour $X$ <b>sous-martingale positive</b> : $P(\max_{k\le n}X_k\ge r)\le E(X_n\mathbf 1_{\{\max X_k\ge r\}})/r\le E(X_n)/r$ ; pour $p&gt;1$, $E(\max_{k\le n}X_k^p)\le(\frac{p}{p-1})^pE(X_n^p)$. <span class="ref">Poly : Th. 4.7.2</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#M1">M1</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>Appliquer à une martingale de signe quelconque sans passer à $|M_n|$.</li><li>Version $L^1$ ($p=1$) : n'existe pas, il faut $L\log L$ (partiels 2025 et 2026).</li></ul></details>
+<p class="small"><b>Annales</b> : P25 Ex4, P25 Ex5, P26 Ex2, P26 Ex4</p>
+<p class="small"><b>Formats</b> <span class="fmt">hypothèse manquante</span> <span class="fmt">compléter une étape</span> <span class="fmt">rédaction papier</span><br><b>Génération automatique</b> : non (preuves)</p>
+</article><article id="M6" class="card">
+<header><span class="sid">M6</span><h3>Convergence des martingales (les cinq théorèmes)</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★★★</span>
+<span class="cnt">examens : 5 · partiels : 10</span><span class="kind">théorème</span></div>
+<p class="stmt">(4.8.3) surmartingale positive $\Rightarrow$ converge p.s. vers $X_\infty\in L^1$, $L^1$ ssi u.i. ; (4.8.4) sous-martingale bornée dans $L^1$ (ssi $\sup E(X_n^+)&lt;\infty$) $\Rightarrow$ p.s., $L^1$ ssi u.i. ; (4.8.1) bornée dans $L^2$ $\Rightarrow$ p.s. et $L^2$ ; (4.8.8) bornée dans $L^p$, $p&gt;1$ $\Rightarrow$ p.s. et $L^p$ ; (4.10.1) u.i. $\Leftrightarrow$ fermée $\Leftrightarrow$ p.s. et $L^1$. <span class="ref">Poly : Th. 4.8.1, 4.8.3, 4.8.4, 4.8.8, 4.10.1</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#M1">M1</a> <a class="chip" href="#F3">F3</a> <a class="chip" href="#M5">M5</a></p>
+<details><summary>Erreurs classiques (3)</summary><ul><li>« Martingale positive donc convergence $L^1$ » : Galton-Watson critique ($Z_n\to0$, $E Z_n=1$), cascades $e_k\to0$.</li><li>Identifier la limite par $E(M_\infty)=E(M_0)$ sans u.i.</li><li>Oublier que la limite d'une suite d'entiers convergente est stationnaire (argument d'extinction).</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Pb, E25 Ex2, P24 Ex2, P24 Ex3, P24 Ex4, P25 Ex1, P25 Ex2, P26 Ex2</p>
+<p class="small"><b>Formats</b> <span class="fmt">hypothèse manquante</span> <span class="fmt">contre-exemple</span> <span class="fmt">erreur dans une preuve</span> <span class="fmt">reconnaître l'outil</span> <span class="fmt">rédaction papier</span><br><b>Génération automatique</b> : non (preuves) ; QCM d'hypothèses générables</p>
+</article><article id="M7" class="card">
+<header><span class="sid">M7</span><h3>Martingales u.i./fermées et arrêt à temps quelconque</h3></header>
+<div class="meta"><span class="stars" title="poids annales">☆☆☆☆☆</span>
+<span class="cnt">examens : 0 · partiels : 0</span><span class="kind">théorème</span></div>
+<p class="stmt">(Th. 4.10.2) « Si $M$ est u.i. alors pour tout temps d'arrêt $T$ quelconque, fini ou pas, $M_T=E(M_\infty\mid\mathcal F_T)$. » <span class="ref">Poly : Th. 4.10.1, 4.10.2</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#M6">M6</a> <a class="chip" href="#M2">M2</a></p>
+<details><summary>Erreurs classiques (1)</summary><ul><li>Utiliser $E(M_T)=E(M_0)$ pour $T$ infini avec probabilité positive sans u.i.</li></ul></details>
+<p class="small"><b>Annales</b> : aucune occurrence</p>
+<p class="small"><b>Formats</b> <span class="fmt">hypothèse manquante</span> <span class="fmt">reconnaître l'outil</span><br><b>Génération automatique</b> : QCM seulement</p>
+</article><article id="M8" class="card">
+<header><span class="sid">M8</span><h3>Arrêt optimal et enveloppe de Snell</h3></header>
+<div class="meta"><span class="stars" title="poids annales">☆☆☆☆☆</span>
+<span class="cnt">examens : 0 · partiels : 0</span><span class="kind">technique</span></div>
+<p class="stmt">Horizon fini $N$ : $U_N=X_N$, $U_n=\max(X_n,E(U_{n+1}\mid\mathcal F_n))$ ; $T^*=\inf\{n:U_n=X_n\}$ optimal. Recrutement : succès $g_N(m)=\frac{m-1}{N}\sum_{n=m}^N\frac1{n-1}\to 1/e$. <span class="ref">Poly : §4.5, Th. 4.5.3</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#M3">M3</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>Récurrence rétrograde faite dans le mauvais sens.</li><li>Arrêter au premier maximum au lieu de $U_n=X_n$.</li></ul></details>
+<p class="small"><b>Annales</b> : aucune occurrence</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">remettre en ordre</span><br><b>Génération automatique</b> : oui (petits problèmes à horizon fini, secrétaire avec $N$ petit)</p>
+</article><article id="M9" class="card">
+<header><span class="sid">M9</span><h3>LGN et TLC pour martingales, martingales rétrogrades</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★☆☆</span>
+<span class="cnt">examens : 0 · partiels : 12</span><span class="kind">théorème</span></div>
+<p class="stmt">$M_n/\langle M\rangle_n\to0$ p.s. sur $\{\langle M\rangle_\infty=\infty\}$ (partiel 2024) ; TLC (Th. 4.12.1) sous condition de Lindeberg et convergence de $\langle M\rangle_n/a_n^2$. <span class="ref">Poly : §4.11-4.12</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#M4">M4</a> <a class="chip" href="#M6">M6</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>Oublier la condition de Lindeberg.</li><li>Normaliser par $n$ au lieu de $\langle M\rangle_n$.</li></ul></details>
+<p class="small"><b>Annales</b> : P24 Ex3, P26 Ex5</p>
+<p class="small"><b>Formats</b> <span class="fmt">remettre en ordre</span> <span class="fmt">compléter une étape</span> <span class="fmt">rédaction papier</span><br><b>Génération automatique</b> : non</p>
+</article><article id="M10" class="card">
+<header><span class="sid">M10</span><h3>Modèles-types : Galton-Watson et urnes de Pólya</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★☆☆☆</span>
+<span class="cnt">examens : 1 · partiels : 2</span><span class="kind">modèle</span></div>
+<p class="stmt">GW : $E Z_n=m^n$, extinction $q$ = plus petite racine de $g(s)=s$ dans $[0,1]$, $Z_n/m^n$ martingale positive. Pólya : proportion martingale bornée, limite uniforme (1 boule de chaque couleur, ajout de 1). <span class="ref">Poly : §2.11, §5.14.5, TD 5-7</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#M1">M1</a> <a class="chip" href="#M6">M6</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>Prendre la racine $s=1$ pour $q$ quand $m&gt;1$.</li><li>Oublier $m^n$ dans la renormalisation.</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Pb, P24 Ex2</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">reconnaître l'outil</span> <span class="fmt">rédaction papier</span><br><b>Génération automatique</b> : oui (moyennes, probabilités d'extinction rationnelles, lois de Pólya)</p>
+</article></details><details class="chap" open><summary><h2>Chaînes de Markov à temps discret (ch. 5)</h2><span class="share">examens 53 % · partiels 4 %</span></summary><article id="K1" class="card">
+<header><span class="sid">K1</span><h3>Reconnaître une chaîne de Markov ; suite récurrente aléatoire</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★★☆</span>
+<span class="cnt">examens : 4 · partiels : 0</span><span class="kind">définition</span></div>
+<p class="stmt">(Th. 5.5.1) $X_{n+1}=f(X_n,\varepsilon_{n+1})$ avec $(\varepsilon_n)$ i.i.d. <b>indépendante de $X_0$</b> est une CM. Fonction d'une CM : pas Markov en général. <span class="ref">Poly : Déf. 5.1.1, Th. 5.5.1</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#F1">F1</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>Supposer qu'une fonction d'une CM est une CM.</li><li>Oublier l'indépendance des innovations et de $X_0$.</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Pb, E25 Pb</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">contre-exemple</span><br><b>Génération automatique</b> : oui (« Markov ou pas ? » sur transformations de marches)</p>
+</article><article id="K2" class="card">
+<header><span class="sid">K2</span><h3>Propriété de Markov forte ; analyse au premier pas</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★★☆</span>
+<span class="cnt">examens : 4 · partiels : 0</span><span class="kind">théorème</span></div>
+<p class="stmt">(Th. 5.3.1) « $T$ temps d'arrêt. Sachant $\{T&lt;\infty, X_T=x\}$, $(X_{T+n})_n$ est une CM$(E,\delta_x,P)$, indépendante de $\mathcal F_T$. » <span class="ref">Poly : Th. 5.3.1</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#K1">K1</a> <a class="chip" href="#M2">M2</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>L'appliquer en un temps qui n'est pas d'arrêt (dernier passage).</li><li>Oublier de conditionner par $\{T&lt;\infty\}$.</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Ex2, E24 Pb, E25 Ex1, E25 Pb</p>
+<p class="small"><b>Formats</b> <span class="fmt">hypothèse manquante</span> <span class="fmt">compléter une étape</span> <span class="fmt">remettre en ordre</span> <span class="fmt">reconnaître l'outil</span><br><b>Génération automatique</b> : non (preuves)</p>
+</article><article id="K3" class="card">
+<header><span class="sid">K3</span><h3>Classification des états (espace fini)</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★★☆</span>
+<span class="cnt">examens : 4 · partiels : 0</span><span class="kind">technique</span></div>
+<p class="stmt">Classes de communication, classes closes ; récurrent $\Leftrightarrow\rho(x,x)=1\Leftrightarrow G(x,x)=\infty$ (Déf. 5.4.1). <b>En espace fini</b> : classe close $\Leftrightarrow$ récurrente (positive) ; période = pgcd des $n$ tels que $P^n(x,x)&gt;0$. <span class="ref">Poly : Déf. 5.4.1, Th. 5.13.1, 5.13.3</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#K1">K1</a> <a class="chip" href="#K2">K2</a></p>
+<details><summary>Erreurs classiques (4)</summary><ul><li>Étendre « close $\Rightarrow$ récurrente » à l'espace infini.</li><li>Période = longueur du plus court cycle (au lieu du pgcd).</li><li>Croire que $x\to y$, $y$ récurrent entraîne $N_y=\infty$ $P_x$-p.s. (TD 8, Ex. 2).</li><li>Lire $P(x,y)$ en colonne.</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Ex2, E24 Pb, E25 Pb</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">contre-exemple</span> <span class="fmt">reconnaître l'outil</span><br><b>Génération automatique</b> : oui (matrices aléatoires, classes et périodes)</p>
+</article><article id="K4" class="card">
+<header><span class="sid">K4</span><h3>Récurrence/transience en espace infini</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★★☆</span>
+<span class="cnt">examens : 4 · partiels : 0</span><span class="kind">technique</span></div>
+<p class="stmt">Marche simple sur $\mathbb Z^d$ récurrente ssi $d\le2$ ; naissance-mort récurrente ssi $\sum_i \frac{q_1\cdots q_i}{p_1\cdots p_i}=\infty$ ; Foster (Th. 5.8.2) : $P$ irréductible, $V$ minorée, $F$ fini non vide, $\varepsilon&gt;0$, $PV&lt;\infty$ sur $F$, $PV\le V-\varepsilon$ sur $F^c$ $\Rightarrow$ récurrente positive. <span class="ref">Poly : §5.4, §5.8, §5.14</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#K3">K3</a> <a class="chip" href="#M3">M3</a></p>
+<details><summary>Erreurs classiques (3)</summary><ul><li>« Irréductible donc récurrente » en espace infini.</li><li>« Récurrente donc récurrente positive ».</li><li>Foster sans l'hypothèse $PV&lt;\infty$ sur $F$.</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Ex2, E24 Pb, E25 Pb</p>
+<p class="small"><b>Formats</b> <span class="fmt">hypothèse manquante</span> <span class="fmt">contre-exemple</span> <span class="fmt">reconnaître l'outil</span> <span class="fmt">rédaction papier</span><br><b>Génération automatique</b> : partiel (naissance-mort à paramètres)</p>
+</article><article id="K5" class="card">
+<header><span class="sid">K5</span><h3>Probabilités d'atteinte et d'absorption</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★☆☆☆</span>
+<span class="cnt">examens : 1 · partiels : 1</span><span class="kind">technique</span></div>
+<p class="stmt">(Th. 5.6.1) $a_F$ est la solution <b>positive minimale</b> de $a_F=1$ sur $F$, $a_F(x)=\sum_y P(x,y)a_F(y)$ hors de $F$. <span class="ref">Poly : Th. 5.6.1, 5.6.5</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#K2">K2</a></p>
+<details><summary>Erreurs classiques (3)</summary><ul><li>En espace infini, prendre la solution $\equiv1$ au lieu de la minimale.</li><li>Confondre $T_x$ (dès $n=0$) et $T_x^+$ (dès $n=1$).</li><li>Oublier une condition au bord.</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Ex2, P24 Ex1</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">compléter une étape</span> <span class="fmt">reconnaître l'outil</span><br><b>Génération automatique</b> : oui (chaînes finies, ruine)</p>
+</article><article id="K6" class="card">
+<header><span class="sid">K6</span><h3>Temps moyens d'atteinte, nombre moyen de passages, temps de retour</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★☆☆☆</span>
+<span class="cnt">examens : 1 · partiels : 0</span><span class="kind">technique</span></div>
+<p class="stmt">(Th. 5.6.1) $m_F$ solution positive minimale dans $[0,\infty]$ de $m_F=0$ sur $F$, $m_F(x)=1+\sum_y P(x,y)m_F(y)$ hors de $F$. Kac : $E_x(T_x^+)=1/\mu(x)$ pour $P$ irréductible récurrente positive de loi invariante $\mu$. <span class="ref">Poly : Th. 5.6.1, Lemme 5.7.3, §5.7</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#K5">K5</a> <a class="chip" href="#K7">K7</a></p>
+<details><summary>Erreurs classiques (3)</summary><ul><li>Oublier le « $1+$ ».</li><li>Appliquer Kac hors du cas irréductible récurrent positif.</li><li>Confondre temps d'atteinte et temps de retour.</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Ex2</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">compléter une étape</span><br><b>Génération automatique</b> : oui</p>
+</article><article id="K7" class="card">
+<header><span class="sid">K7</span><h3>Mesures et lois invariantes : calcul et structure</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★★★</span>
+<span class="cnt">examens : 6 · partiels : 0</span><span class="kind">théorème</span></div>
+<p class="stmt">$\mu=\mu P$ (vecteur <b>ligne</b>). Irréductible récurrent : mesures invariantes toutes proportionnelles, chargent tous les états (Th. 5.7.5). Irréductible + loi invariante $\Leftrightarrow$ récurrent positif, loi unique. Espace fini : combinaisons positives des lois portées par les classes de récurrence (Th. 5.13.1). <span class="ref">Poly : Déf. 5.7.1, Th. 5.7.5, 5.13.1</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#K3">K3</a></p>
+<details><summary>Erreurs classiques (3)</summary><ul><li>Résoudre $Pv=v$ (vecteur colonne).</li><li>Annoncer l'unicité pour une chaîne réductible.</li><li>Loi invariante $\Rightarrow$ convergence de $X_n$ en loi (oublie l'apériodicité).</li></ul></details>
+<p class="small"><b>Annales</b> : E25 Pb</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">contre-exemple</span> <span class="fmt">hypothèse manquante</span> <span class="fmt">reconnaître l'outil</span><br><b>Génération automatique</b> : oui (en fractions exactes)</p>
+</article><article id="K8" class="card">
+<header><span class="sid">K8</span><h3>Réversibilité, bilan détaillé, critère de Kolmogorov</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★★☆</span>
+<span class="cnt">examens : 5 · partiels : 0</span><span class="kind">théorème</span></div>
+<p class="stmt">$\mu(x)P(x,y)=\mu(y)P(y,x)$ ; réversible $\Rightarrow$ invariante (pas l'inverse) ; Kolmogorov (Th. 5.12.5) : produits égaux le long de tout cycle et dans le sens inverse ; bistochastique $\Leftrightarrow$ mesure de comptage invariante. <span class="ref">Poly : Déf. 5.12.1, Th. 5.12.4, 5.12.5</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#K7">K7</a></p>
+<details><summary>Erreurs classiques (3)</summary><ul><li>Invariante $\Rightarrow$ réversible.</li><li>Vérifier le bilan sur une seule paire d'états.</li><li>Oublier que $P(x,y)&gt;0\Rightarrow P(y,x)&gt;0$ est nécessaire.</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Ex2, E25 Pb</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">contre-exemple</span> <span class="fmt">compléter une étape</span><br><b>Génération automatique</b> : oui (naissance-mort, graphes pondérés)</p>
+</article><article id="K9" class="card">
+<header><span class="sid">K9</span><h3>Théorème ergodique (LGN pour les chaînes)</h3></header>
+<div class="meta"><span class="stars" title="poids annales">☆☆☆☆☆</span>
+<span class="cnt">examens : 0 · partiels : 0</span><span class="kind">théorème</span></div>
+<p class="stmt">(Th. 5.9.2) « CM récurrente irréductible, de loi initiale quelconque : $\frac{f(X_0)+\cdots+f(X_{n-1})}{g(X_0)+\cdots+g(X_{n-1})}\to\frac{\mu f}{\mu g}$ p.s. pour $f,g$ $\mu$-intégrables, $\mu g\ne0$. » <span class="ref">Poly : Th. 5.9.2</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#K7">K7</a> <a class="chip" href="#F2">F2</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>Exiger l'apériodicité (inutile pour la LGN).</li><li>Appliquer sans récurrence.</li></ul></details>
+<p class="small"><b>Annales</b> : aucune occurrence</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">hypothèse manquante</span> <span class="fmt">reconnaître l'outil</span><br><b>Génération automatique</b> : oui (fréquences limites, motifs)</p>
+</article><article id="K10" class="card">
+<header><span class="sid">K10</span><h3>Convergence vers l'équilibre : apériodicité, variation totale, couplage</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★★★</span>
+<span class="cnt">examens : 6 · partiels : 0</span><span class="kind">théorème</span></div>
+<p class="stmt">(Th. 5.10.6) « $P$ irréductible, récurrent positif, apériodique, de loi invariante $\mu$ : $d_{VT}(\nu P^n,\mu)\to0$ pour toute loi $\nu$. » $d_{VT}(\nu_1,\nu_2)=\frac12\sum_x|\nu_1(x)-\nu_2(x)|$. <span class="ref">Poly : Th. 5.10.6, §5.13, annexe A</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#K7">K7</a> <a class="chip" href="#K3">K3</a></p>
+<details><summary>Erreurs classiques (3)</summary><ul><li>Oublier l'apériodicité (chaîne de période 2 : $P^n$ oscille).</li><li>Confondre convergence au sens de Cesàro et usuelle.</li><li>Oublier le facteur $\frac12$ dans $d_{VT}$.</li></ul></details>
+<p class="small"><b>Annales</b> : E25 Pb</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">hypothèse manquante</span> <span class="fmt">contre-exemple</span> <span class="fmt">rédaction papier</span><br><b>Génération automatique</b> : oui (périodes, limites de $P^n$, $d_{VT}$)</p>
+</article><article id="K11" class="card">
+<header><span class="sid">K11</span><h3>Problème de Dirichlet, fonctions harmoniques, Green</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★☆☆</span>
+<span class="cnt">examens : 3 · partiels : 0</span><span class="kind">technique</span></div>
+<p class="stmt">(Th. 5.6.5) Sous $P_x(T_{\partial D}&lt;\infty)=1$, $D,\partial D$ finis non vides : $f(x)=E_x(g(X_{T_{\partial D}}))$ est l'<b>unique</b> solution de $Lf=0$ sur $D$, $f=g$ sur $\partial D$. <span class="ref">Poly : Th. 5.6.5</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#K2">K2</a> <a class="chip" href="#M3">M3</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>Unicité sans finitude de $D$ ou sans sortie p.s.</li><li>Principe du maximum appliqué sur un domaine infini.</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Ex2</p>
+<p class="small"><b>Formats</b> <span class="fmt">remettre en ordre</span> <span class="fmt">compléter une étape</span> <span class="fmt">rédaction papier</span><br><b>Génération automatique</b> : non</p>
+</article><article id="K12" class="card">
+<header><span class="sid">K12</span><h3>Marches aléatoires sur $\mathbb Z$ : ruine, Wald, oscillation, queues</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★★☆</span>
+<span class="cnt">examens : 4 · partiels : 3</span><span class="kind">modèle</span></div>
+<p class="stmt">Récurrence de la marche simple, $E(T_b)=\infty$, Wald $E(S_\tau)=E(\tau)E(X_1)$ pour $\tau$ intégrable, réduction d'un processus à une marche (ruine de l'assureur). <span class="ref">Poly : §5.14.2, TD 4, 8</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#M3">M3</a> <a class="chip" href="#K4">K4</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>$T_b&lt;\infty$ p.s. donc $E(T_b)&lt;\infty$.</li><li>Wald avec $\tau$ non intégrable.</li></ul></details>
+<p class="small"><b>Annales</b> : E25 Ex1, P24 Ex1, P25 Ex3</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">contre-exemple</span> <span class="fmt">rédaction papier</span><br><b>Génération automatique</b> : oui (ruine, Wald)</p>
+</article></details><details class="chap" open><summary><h2>Processus de Poisson et chaînes à temps continu (ch. 6)</h2><span class="share">examens 11 % · partiels 0 %</span></summary><article id="P1" class="card">
+<header><span class="sid">P1</span><h3>Lois exponentielles et géométriques : amnésie, compétition</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★☆☆</span>
+<span class="cnt">examens : 2 · partiels : 0</span><span class="kind">technique</span></div>
+<p class="stmt">(Lemme 6.2.1) amnésie caractérise l'exponentielle ; (Lemme 6.11.7) $U\sim\mathrm{Exp}(\lambda)$, $V\sim\mathrm{Exp}(\mu)$ indépendantes : $\min(U,V)\sim\mathrm{Exp}(\lambda+\mu)$, $P(\min=U)=\frac{\lambda}{\lambda+\mu}$. <span class="ref">Poly : Lemmes 6.2.1, 6.11.7</span></p>
+<p><b>Prérequis</b> <i>aucun</i></p>
+<details><summary>Erreurs classiques (3)</summary><ul><li>$P(U&lt;V)=\frac{\mu}{\lambda+\mu}$ (inversion).</li><li>$\min\sim\mathrm{Exp}(\lambda\mu)$.</li><li>Paramètre/moyenne confondus ($E=1/\lambda$).</li></ul></details>
+<p class="small"><b>Annales</b> : E25 Pb</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">contre-exemple</span><br><b>Génération automatique</b> : oui</p>
+</article><article id="P2" class="card">
+<header><span class="sid">P2</span><h3>Processus de Poisson simple : caractérisations et lois</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★☆☆</span>
+<span class="cnt">examens : 3 · partiels : 0</span><span class="kind">théorème</span></div>
+<p class="stmt">(Th. 6.5.2) équivalence comptage d'exponentielles i.i.d. / accroissements indépendants de lois $\mathrm{Poi}(\lambda(t_i-t_{i-1}))$ / Bernoulli infinitésimal. (Lemme 6.5.1) $T_n\sim\mathrm{Gamma}(n,\lambda)$, $N_t\sim\mathrm{Poi}(\lambda t)$, sachant $N_t=n$ les sauts sont les statistiques d'ordre de $n$ uniformes sur $[0,t]$. <span class="ref">Poly : Th. 6.5.2, Lemme 6.5.1</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#P1">P1</a></p>
+<details><summary>Erreurs classiques (3)</summary><ul><li>$N_s$ et $N_t$ indépendants (seuls les accroissements disjoints le sont).</li><li>$E(T_1\mid N_t=n)=t/n$ au lieu de $t/(n+1)$.</li><li>Densité Gamma mal paramétrée.</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Ex1, E25 Ex1</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">hypothèse manquante</span> <span class="fmt">contre-exemple</span><br><b>Génération automatique</b> : oui</p>
+</article><article id="P3" class="card">
+<header><span class="sid">P3</span><h3>Markov forte, LGN et TLC pour le processus de Poisson</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★☆☆</span>
+<span class="cnt">examens : 2 · partiels : 0</span><span class="kind">théorème</span></div>
+<p class="stmt">(Th. 6.4.2) sachant $\{T&lt;\infty\}$, $(N_{T+t}-N_T)_t$ est un PPS$(0,\lambda)$ indépendant de $\mathcal F_T$. (Th. 6.5.5) $N_t/t\to\lambda$ p.s., $\sqrt t(N_t/t-\lambda)\to\mathcal N(0,\lambda)$. <span class="ref">Poly : Th. 6.4.2, 6.5.5</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#P2">P2</a> <a class="chip" href="#K2">K2</a> <a class="chip" href="#F2">F2</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>Variance limite $\lambda^2$ au lieu de $\lambda$.</li><li>LGN sur $N_t$ sans encadrement par $\lfloor t\rfloor$ ou par $T_{N_t}\le t&lt;T_{N_t+1}$.</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Ex1, E25 Ex1</p>
+<p class="small"><b>Formats</b> <span class="fmt">remettre en ordre</span> <span class="fmt">compléter une étape</span> <span class="fmt">reconnaître l'outil</span><br><b>Génération automatique</b> : partiel</p>
+</article><article id="P4" class="card">
+<header><span class="sid">P4</span><h3>Amincissement et superposition</h3></header>
+<div class="meta"><span class="stars" title="poids annales">☆☆☆☆☆</span>
+<span class="cnt">examens : 0 · partiels : 0</span><span class="kind">technique</span></div>
+<p class="stmt">Marquage i.i.d. de loi $\mu$ : sous-processus indépendants, PPS d'intensités $\lambda\mu(j)$ ; superposition de PPS indépendants : PPS d'intensité somme. <span class="ref">Poly : §6.8, TD 11 Ex. 1</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#P2">P2</a></p>
+<details><summary>Erreurs classiques (1)</summary><ul><li>Oublier l'indépendance des sous-processus (résultat non intuitif).</li></ul></details>
+<p class="small"><b>Annales</b> : aucune occurrence</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">contre-exemple</span><br><b>Génération automatique</b> : oui</p>
+</article><article id="P5" class="card">
+<header><span class="sid">P5</span><h3>Processus de Poisson composé</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★☆☆</span>
+<span class="cnt">examens : 2 · partiels : 0</span><span class="kind">technique</span></div>
+<p class="stmt">$Z_t=\sum_{k\le N_t}X_k$ : $\varphi_{Z_t}(\theta)=e^{\lambda t(\varphi_X(\theta)-1)}$, $E Z_t=\lambda tE X$, $\mathrm{Var}Z_t=\lambda t\,E(X^2)$. <span class="ref">Poly : Examens 2025 et 2026</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#P2">P2</a> <a class="chip" href="#F1">F1</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>$\mathrm{Var}Z_t=\lambda t\,\mathrm{Var}X$ (oublie le terme $(EX)^2$).</li><li>Utiliser l'indépendance de $N$ et $X$ sans la citer.</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Ex1, E25 Ex1</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">erreur dans une preuve</span> <span class="fmt">compléter une étape</span><br><b>Génération automatique</b> : oui</p>
+</article><article id="P6" class="card">
+<header><span class="sid">P6</span><h3>Paradoxe de l'autobus</h3></header>
+<div class="meta"><span class="stars" title="poids annales">☆☆☆☆☆</span>
+<span class="cnt">examens : 0 · partiels : 0</span><span class="kind">technique</span></div>
+<p class="stmt">Intervalle contenant $t$ : longueur moyenne $\to 2/\lambda$ ; temps d'attente résiduel $\sim\mathrm{Exp}(\lambda)$. <span class="ref">Poly : §6.7</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#P2">P2</a> <a class="chip" href="#P1">P1</a></p>
+<details><summary>Erreurs classiques (1)</summary><ul><li>Répondre $1/\lambda$ pour l'intervalle contenant $t$.</li></ul></details>
+<p class="small"><b>Annales</b> : aucune occurrence</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">contre-exemple</span><br><b>Génération automatique</b> : oui</p>
+</article><article id="P7" class="card">
+<header><span class="sid">P7</span><h3>Chaînes de Markov à temps continu : générateur, non-explosion, invariance</h3></header>
+<div class="meta"><span class="stars" title="poids annales">☆☆☆☆☆</span>
+<span class="cnt">examens : 0 · partiels : 0</span><span class="kind">technique</span></div>
+<p class="stmt">Séjour en $x$ de loi $\mathrm{Exp}(q(x))$, chaîne sautée $Q(x,y)/q(x)$ ; non-explosion (Lemme 6.3.1) : si $\sum1/\lambda_n=\infty$ et horloges indépendantes, pas d'explosion ; loi invariante $\mu Q=0$. <span class="ref">Poly : §6.9-6.13</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#P1">P1</a> <a class="chip" href="#K7">K7</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>Loi invariante de la chaîne sautée prise pour celle du processus (il faut pondérer par $1/q(x)$).</li><li>Lignes du générateur qui ne somment pas à 0.</li></ul></details>
+<p class="small"><b>Annales</b> : aucune occurrence</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">contre-exemple</span><br><b>Génération automatique</b> : oui</p>
+</article><article id="P8" class="card">
+<header><span class="sid">P8</span><h3>Poissonisation (coupons, Yule, Pólya poissonisée)</h3></header>
+<div class="meta"><span class="stars" title="poids annales">☆☆☆☆☆</span>
+<span class="cnt">examens : 0 · partiels : 0</span><span class="kind">technique</span></div>
+<p class="stmt">Rendre indépendants des compteurs multinomiaux en remplaçant un nombre fixe d'essais par un PPS ; collectionneur de coupons $E T=d\sum_{i\le d}1/i$. <span class="ref">Poly : §6.8, TD 11</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#P2">P2</a> <a class="chip" href="#P4">P4</a></p>
+<details><summary>Erreurs classiques (1)</summary><ul><li>Oublier de dépoissoniser (relier temps aléatoire et nombre d'essais).</li></ul></details>
+<p class="small"><b>Annales</b> : aucune occurrence</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">rédaction papier</span><br><b>Génération automatique</b> : partiel (coupons)</p>
+</article></details><details class="chap" open><summary><h2>Mouvement brownien (ch. 7)</h2><span class="share">examens 1 % · partiels 0 %</span></summary><article id="B1" class="card">
+<header><span class="sid">B1</span><h3>Mouvement brownien : définition, caractérisation gaussienne, invariances</h3></header>
+<div class="meta"><span class="stars" title="poids annales">☆☆☆☆☆</span>
+<span class="cnt">examens : 0 · partiels : 0</span><span class="kind">définition</span></div>
+<p class="stmt">(Th. 7.1.1) « $X$ issu de 0, continu : $X$ est un MB ssi $X$ est gaussien, centré, de covariance $s\wedge t$. » Scaling, inversion du temps, pont $B_t-tB_1$. <span class="ref">Poly : Déf. 7.0.1, Th. 7.1.1, Cor. 7.1.2, 7.4.2</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#F4">F4</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>Oublier la continuité des trajectoires dans la caractérisation.</li><li>Covariance du pont : $s\wedge t$ au lieu de $s\wedge t-st$.</li></ul></details>
+<p class="small"><b>Annales</b> : aucune occurrence</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">hypothèse manquante</span><br><b>Génération automatique</b> : oui (covariances, lois conditionnelles)</p>
+</article><article id="B2" class="card">
+<header><span class="sid">B2</span><h3>Martingales browniennes et temps d'atteinte</h3></header>
+<div class="meta"><span class="stars" title="poids annales">☆☆☆☆☆</span>
+<span class="cnt">examens : 0 · partiels : 0</span><span class="kind">technique</span></div>
+<p class="stmt">$B_t$, $B_t^2-t$, $e^{\lambda B_t-\lambda^2t/2}$ ; $P(T_a&lt;T_b)=\frac{b}{b-a}$, $E(T_a\wedge T_b)=-ab$ ($a&lt;0&lt;b$) ; $E e^{-\lambda T_a}=e^{-a\sqrt{2\lambda}}$ ($a&gt;0$). <span class="ref">Poly : Th. 7.1.5, Cor. 7.3.2</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#B1">B1</a> <a class="chip" href="#M3">M3</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>$E(T_a)&lt;\infty$ (il vaut $+\infty$).</li><li>Arrêt de Doob en $T_a$ sans borne.</li></ul></details>
+<p class="small"><b>Annales</b> : aucune occurrence</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">hypothèse manquante</span> <span class="fmt">contre-exemple</span><br><b>Génération automatique</b> : oui</p>
+</article><article id="B3" class="card">
+<header><span class="sid">B3</span><h3>Principe de réflexion</h3></header>
+<div class="meta"><span class="stars" title="poids annales">☆☆☆☆☆</span>
+<span class="cnt">examens : 0 · partiels : 0</span><span class="kind">théorème</span></div>
+<p class="stmt">(Cor. 7.5.2) $P(S_t\ge a,B_t\le b)=P(B_t\ge2a-b)$ pour $a\ge0$, $b\le a$ ; $S_t\overset{d}{=}|B_t|$. <span class="ref">Poly : Th. 7.5.1, Cor. 7.5.2</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#B1">B1</a> <a class="chip" href="#P3">P3</a></p>
+<details><summary>Erreurs classiques (1)</summary><ul><li>$P(S_t\ge a)=P(B_t\ge a)$ (oublie le facteur 2).</li></ul></details>
+<p class="small"><b>Annales</b> : aucune occurrence</p>
+<p class="small"><b>Formats</b> <span class="fmt">calcul paramétré</span> <span class="fmt">compléter une étape</span><br><b>Génération automatique</b> : oui (réponses en fonction de $\Phi$)</p>
+</article><article id="B4" class="card">
+<header><span class="sid">B4</span><h3>Propriétés des trajectoires (Blumenthal, LLI, non-dérivabilité)</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★☆☆☆</span>
+<span class="cnt">examens : 1 · partiels : 0</span><span class="kind">théorème</span></div>
+<p class="stmt">(Th. 7.3.1) Blumenthal ; $\limsup B_t=+\infty$, $\liminf B_t=-\infty$ ; non monotone sur tout intervalle ; LLI (Th. 7.6.6). <span class="ref">Poly : Th. 7.3.1, 7.6.6</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#B1">B1</a> <a class="chip" href="#F2">F2</a></p>
+<details><summary>Erreurs classiques (1)</summary><ul><li>En déduire $|B_t|\to\infty$ p.s. (faux : $\liminf|B_t|=0$).</li></ul></details>
+<p class="small"><b>Annales</b> : E24 Ex1</p>
+<p class="small"><b>Formats</b> <span class="fmt">contre-exemple</span> <span class="fmt">reconnaître l'outil</span> <span class="fmt">rédaction papier</span><br><b>Génération automatique</b> : non</p>
+</article></details><details class="chap" open><summary><h2>Compétences d'examen (transverses)</h2><span class="share">examens 0 % · partiels 0 %</span></summary><article id="T1" class="card">
+<header><span class="sid">T1</span><h3>Reconnaître l'outil face à une question d'annale</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★★★</span>
+<span class="cnt">examens : 0 · partiels : 0</span><span class="kind">transverse</span></div>
+<p class="stmt">Choisir entre : martingale positive / bornée L², arrêt de Doob (et laquelle des trois conditions), Markov forte, LGN/LLI, Borel-Cantelli, Jensen, réversibilité, analyse au premier pas. <span class="ref">Poly : Annales</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#M3">M3</a> <a class="chip" href="#M6">M6</a> <a class="chip" href="#K2">K2</a> <a class="chip" href="#K7">K7</a> <a class="chip" href="#F2">F2</a></p>
+<details><summary>Erreurs classiques (1)</summary><ul><li>Choisir un outil dont une hypothèse échoue (ex. TLC pour une convergence p.s.).</li></ul></details>
+<p class="small"><b>Annales</b> : aucune occurrence</p>
+<p class="small"><b>Formats</b> <span class="fmt">reconnaître l'outil</span><br><b>Génération automatique</b> : non : questions découpées des annales (hors exercices réservés)</p>
+</article><article id="T2" class="card">
+<header><span class="sid">T2</span><h3>Rédiger une preuve complète</h3></header>
+<div class="meta"><span class="stars" title="poids annales">★★★★★</span>
+<span class="cnt">examens : 0 · partiels : 0</span><span class="kind">transverse</span></div>
+<p class="stmt">Justifier chaque hypothèse à l'endroit où on l'utilise, enchaîner les questions d'un problème, conclure. <span class="ref">Poly : Annales</span></p>
+<p><b>Prérequis</b> <a class="chip" href="#T1">T1</a></p>
+<details><summary>Erreurs classiques (2)</summary><ul><li>Citer un théorème sans vérifier ses hypothèses.</li><li>Admettre une question précédente sans le dire.</li></ul></details>
+<p class="small"><b>Annales</b> : aucune occurrence</p>
+<p class="small"><b>Formats</b> <span class="fmt">rédaction papier</span><br><b>Génération automatique</b> : non : rédaction sur papier puis comparaison au corrigé</p>
+</article></details>
+
+<div class="box"><h4>Ordre de travail proposé (dépendances)</h4>
+<p class="small">F1 → M1 → M2 → M3 → (M4, M5) → M6 → (M7, M10, M9) · K1 → K2 → K3 → (K5 → K6, K7 → K8, K9, K10) → K4, K11, K12 · P1 → P2 → (P3, P4, P5, P6) → P7, P8 · F4 → B1 → B2 → B3 → B4. Entrelacement des chapitres après maîtrise de M3, K3 et K7.</p></div>
+
+<div class="box"><h4>Exercices d'annales réservés pour le test avant/après (proposition)</h4>
+<p class="small">Jamais utilisés dans l'appli, tous corrigés, choisis pour couvrir les quatre blocs et éviter les doublons avec les TD. Le partiel 2026-2027 est écarté : il a été passé il y a trois semaines, donc trop frais pour servir de test.</p><ol><li><b>Examen 2024-2025, Exercice 1</b> — Poisson composé + mouvement brownien <span class='small'>(P5, P3, F2, B4)</span></li><li><b>Examen 2025-2026, Exercice 2</b> — Cascades de Mandelbrot <span class='small'>(M1, M6, F1, F2)</span></li><li><b>Examen 2025-2026, Problème, parties 3 et 5</b> — Hypercube, temps fort de stationnarité ⇒ variation totale <span class='small'>(K1, K3, K7, K10)</span></li><li><b>Partiel 2024-2025, Exercice 1</b> — Queues lourdes de la marche simple <span class='small'>(M3, K12, F3)</span></li><li><b>Partiel 2025-2026, Exercice 1</b> — Processus AR(1) gaussien <span class='small'>(F4, M1, M4, M6)</span></li></ol></div>
+</main></body></html>
