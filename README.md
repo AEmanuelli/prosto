@@ -4,7 +4,7 @@ Site de révision pour le cours de processus stochastiques du M1 de l'ENS (D. Ch
 pour préparer l'examen de fin janvier 2027. Séances courtes et quotidiennes, mais l'objectif est
 l'examen : reconnaître le bon outil, mener les calculs, rédiger les preuves.
 
-**Ouvrir `index.html`** dans un navigateur, sur ordinateur ou téléphone (ou via GitHub Pages).
+**En ligne : https://aemanuelli.github.io/prosto/** — ou ouvrir `index.html` dans un navigateur, sur ordinateur ou téléphone.
 Aucun compte ; la progression reste dans le navigateur (sauvegarde par copier-coller dans Réglages).
 
 ## Contenu
@@ -41,6 +41,7 @@ fines du brownien, intégrale de Wiener, TLC des martingales, processus ponctuel
 | `carte/` | carte des compétences et pondération par les annales |
 | `verification/` | vérifications indépendantes (voir `VERIFICATIONS.md`) |
 | `tests/` | tests de l'interface dans un navigateur (Playwright) |
+| `documents/` | poly, TD, corrigés et annales (PDF) |
 
 **Ajouter un chapitre** : créer `src/XX-nom.js` avec un bloc `(function (C) { ... })(window.CONTENU);`
 (format décrit en tête de `src/00-base.js`), l'ajouter à `build_site.sh`, puis lancer `./build_site.sh`.
@@ -56,5 +57,9 @@ node test_parser.js                 # formes équivalentes des réponses
 node run_gens.js ../src/10-generateurs.js && python3 verifier.py instances.json   # calcul exact + Monte-Carlo (numpy, sympy)
 ```
 
-Le site reprend des énoncés et des éléments de solution des annales et des TD du cours ; les PDF du
-cours ne sont pas inclus dans ce dépôt.
+## Documents du cours
+
+`documents/cours/` : poly (`cours-prosto.pdf`, version du 2 octobre 2026), feuilles de TD 1 à 13 et
+leurs corrigés (pas de corrigé du TD 12). `documents/annales/` : examens 2024-2025 et 2025-2026,
+partiels 2024-2025 à 2026-2027, avec éléments de solution. Ces documents sont ceux de l'équipe
+pédagogique (D. Chafaï, G. Gomez, A. Metz-Donnadieu) ; le site en reprend des énoncés et des solutions.
