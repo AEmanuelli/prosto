@@ -42,6 +42,7 @@ for (const it of C.items) {
 for (const p of C.problemes) { p.comps.forEach(c => { if (!comp[c]) errs.push(`pb ${p.id} comp ${c}`); }); p.questions.forEach((q, k) => { if (!q.corrige || !(q.criteres || []).length) errs.push(`pb ${p.id} q${k + 1}`); }); walk('pb ' + p.id, p); }
 for (const t of C.test) { t.questions.forEach((q, k) => { if (!q.corrige || !(q.criteres || []).length) errs.push(`test ${t.id} q${k + 1}`); }); walk('test ' + t.id, t); }
 C.simulations.forEach(s => walk('sim ' + s.id, s));
+(C.theoremes||[]).forEach(t => { walk('thm ' + t.id, {n:t.nom,e:t.enonce,h:t.hyp,no:t.note}); if(t.comp && !comp[t.comp]) errs.push('thm comp ' + t.id); (t.motifs||[]).forEach(m => { try { new RegExp(m,'gi'); } catch(e) { errs.push('regex ' + t.id + ' ' + m); } }); });
 // instances de générateurs : KaTeX
 for (const [gid, g] of Object.entries(C.generateurs)) { if (!comp[g.comp]) errs.push('gen comp ' + gid); for (let niv = 1; niv <= (g.niveaux || 1); niv++) for (let s = 1; s <= 15; s++) { const r = g.gen(PS.makeRng(s * 101 + niv), niv); walk('gen ' + gid, { e: r.enonce, c: r.correction, st: (r.etapes || []).map(x => [x.t, x.sol, x.r && x.r.noms]), ch: r.reponse.choix }); } }
 // couverture : formats par compétence, problèmes pour les poids forts

@@ -18,6 +18,7 @@ Aucun compte ; la progression reste dans le navigateur (sauvegarde par copier-co
   les formes équivalentes ; exemples résolus dont les étapes s'effacent au fil des réussites.
 - 12 exercices longs d'annales à rédiger sur papier, avec corrigé détaillé et grille de correction.
 - 3 simulations (chaîne de Markov, processus de Poisson, théorème d'arrêt).
+- Théorèmes cliquables : chaque mention d'un théorème (par son nom ou son numéro du poly) ouvre son énoncé et la liste de ses hypothèses (dictionnaire de 63 théorèmes dans `src/05-theoremes.js`).
 - Répétition espacée, seuil de maîtrise par compétence, entrelacement des chapitres, vue de ce qui
   reste avant l'examen, test avant/après sur 5 exercices d'annales réservés.
 
@@ -34,7 +35,7 @@ fines du brownien, intégrale de Wiener, TLC des martingales, processus ponctuel
 |---|---|
 | `index.html` | moteur : interface, pédagogie, test avant/après |
 | `contenu.js` | **tout le contenu**, assemblé depuis `src/` par `build_site.sh` |
-| `src/` | contenu par chapitre (`20-F.js` … `90-test.js`) et générateurs (`10-generateurs.js`) |
+| `src/` | contenu par chapitre (`20-F.js` … `90-test.js`), théorèmes (`05-theoremes.js`) et générateurs (`10-generateurs.js`) |
 | `lib.js` | fractions exactes, chaînes de Markov finies, lecture des réponses |
 | `sims.js` | simulations |
 | `katex/` | rendu des formules hors ligne |

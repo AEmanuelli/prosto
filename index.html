@@ -49,6 +49,10 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600;margin:6px 0}
 canvas,svg.sim{width:100%;display:block;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:manipulation}
 .chk{display:flex;gap:10px;align-items:flex-start;margin:7px 0}.chk input{width:22px;height:22px;flex:none;margin-top:2px}
 table.mini{border-collapse:collapse;width:100%;font-size:.9rem}table.mini td,table.mini th{border-bottom:1px solid var(--line);padding:4px 5px;text-align:left}
+.thm{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.thm-ov{position:fixed;inset:0;background:rgba(20,24,35,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.thm-box{background:#fff;width:100%;max-width:680px;max-height:82vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+.thm-box h3{margin:.5em 0 .3em}
 </style>
 </head>
 <body>
@@ -68,9 +72,27 @@ const app = document.getElementById("app");
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function km(t,disp){try{return window.katex?katex.renderToString(t,{throwOnError:false,displayMode:disp}):esc(t);}catch(e){return esc(t);}}
 // texte riche : $...$, $$...$$, **gras**, *italique*, retours à la ligne, listes « - »
-function rich(s){
+// ---- théorèmes cliquables : chaque mention (nom ou numéro du poly) ouvre l'énoncé et ses hypothèses
+const THM={}, THM_RX=[], THM_NUM={};
+(C.theoremes||[]).forEach(t=>{THM[t.id]=t; (t.nums||[]).forEach(n=>THM_NUM[n]=t.id);});
+[true,false].forEach(p=>(C.theoremes||[]).filter(t=>!!t.prio===p).forEach(t=>(t.motifs||[]).forEach(m=>THM_RX.push({id:t.id,rx:new RegExp(m,"gim")}))));
+const NUM_RX=/(?:^|[^\d.])(\d\.\d{1,2}\.\d{1,2})(?![\d.]*\d)/g;
+function mathSpans(s){const sp=[]; let i=0; while(i<s.length){ if(s.startsWith("$$",i)){const j=s.indexOf("$$",i+2); if(j<0) break; sp.push([i,j+2]); i=j+2;} else if(s[i]==="$"){const j=s.indexOf("$",i+1); if(j<0) break; sp.push([i,j+1]); i=j+1;} else i++; } return sp;}
+function thmMarks(s){
+  const sp=mathSpans(s), inMath=(k)=>sp.some(([a,b])=>k>a&&k<b), marks=[];
+  const free=(a,b)=>!inMath(a)&&!inMath(b)&&!sp.some(([x,y])=>a>x&&a<y)&&!marks.some(m=>a<m.b&&b>m.a);
+  for(const {id,rx} of THM_RX){ rx.lastIndex=0; let m; while((m=rx.exec(s))){ const a=m.index,b=a+m[0].length; if(m[0].length&&free(a,b)) marks.push({a,b,id}); if(!m[0].length) rx.lastIndex++; } }
+  NUM_RX.lastIndex=0; let m; while((m=NUM_RX.exec(s))){ const n=m[1], a=m.index+m[0].indexOf(n), b=a+n.length; if(THM_NUM[n]&&free(a,b)) marks.push({a,b,id:THM_NUM[n]}); }
+  marks.sort((x,y)=>x.a-y.a);
+  // un nom suivi de sa référence, « Markov forte (Th. 6.4.2) », prend le théorème désigné par le numéro
+  marks.forEach((m,k)=>{const nx=marks[k+1]; if(nx&&nx.a-m.b<=12&&/^\W*\(?\s*(Th\.|Théorème|Lemme|Cor\.)/.test(s.slice(m.b,nx.a)+"Th.")&&THM_NUM[s.slice(nx.a,nx.b)]&&/\((Th\.|Théorème|Lemme|Cor\.)\s*$/.test(s.slice(m.b,nx.a))) m.id=nx.id;});
+  return marks;
+}
+function linkThm(s){ const mk=thmMarks(s); for(let k=mk.length-1;k>=0;k--){const {a,b,id}=mk[k]; s=s.slice(0,a)+"\uE000"+id+"\uE001"+s.slice(a,b)+"\uE002"+s.slice(b);} return s; }
+function rich(s,opts){
   if(s==null) return "";
-  s=String(s); let out="", i=0;
+  s=String(s); if(!(opts&&opts.thm===false)) s=linkThm(s);
+  let out="", i=0;
   while(i<s.length){
     if(s.startsWith("$$",i)){const j=s.indexOf("$$",i+2); if(j<0){out+=fmt(s.slice(i));break;} out+=km(s.slice(i+2,j),true); i=j+2;}
     else if(s[i]==="$"){const j=s.indexOf("$",i+1); if(j<0){out+=fmt(s.slice(i));break;} out+=km(s.slice(i+1,j),false); i=j+1;}
@@ -78,7 +100,22 @@ function rich(s){
   }
   return out;
 }
-function fmt(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[\s(])\*(\S[^*]*?)\*/g,"$1<i>$2</i>").replace(/\n- /g,"<br>• ").replace(/\n/g,"<br>");}
+function fmt(t){return esc(t).replace(/\uE000([\w-]+)\uE001/g,'<a class="thm" data-thm="$1" role="button" tabindex="0">').replace(/\uE002/g,"</a>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[\s(])\*(\S[^*]*?)\*/g,"$1<i>$2</i>").replace(/\n- /g,"<br>• ").replace(/\n/g,"<br>");}
+function showThm(id){
+  const t=THM[id]; if(!t) return; closeThm();
+  const ov=H("div",{class:"thm-ov",onclick:(e)=>{if(e.target===ov) closeThm();}});
+  const box=H("div",{class:"thm-box"});
+  box.append(H("div",{class:"row",style:"justify-content:space-between"},H("span",{class:"tag"},t.ref),H("button",{class:"btn ghost",onclick:closeThm},"Fermer ✕")));
+  box.append(H("h3",{html:rich(t.nom,{thm:false})}));
+  box.append(H("div",{html:rich(t.enonce,{thm:false})}));
+  if(t.hyp&&t.hyp.length){ box.append(H("h3",{},"Hypothèses à vérifier")); const ul=H("ul",{}); t.hyp.forEach(h=>ul.append(H("li",{html:rich(h,{thm:false})}))); box.append(ul); }
+  if(t.note) box.append(H("div",{class:"fb warn small",html:rich(t.note,{thm:false})}));
+  if(t.comp&&COMP[t.comp]&&!SESSION) box.append(H("button",{class:"btn sec",onclick:()=>{closeThm(); vSkill(t.comp);}},"Compétence "+t.comp+" : fiche et exercices"));
+  ov.append(box); document.body.append(ov); document.body.style.overflow="hidden";
+}
+function closeThm(){document.querySelectorAll(".thm-ov").forEach(x=>x.remove()); document.body.style.overflow="";}
+document.addEventListener("click",(e)=>{const a=e.target.closest&&e.target.closest("a.thm"); if(a){e.preventDefault(); e.stopPropagation(); showThm(a.dataset.thm);}},true);
+document.addEventListener("keydown",(e)=>{ if(e.key==="Escape") closeThm(); const a=e.target.closest&&e.target.closest("a.thm"); if(a&&(e.key==="Enter"||e.key===" ")){e.preventDefault(); showThm(a.dataset.thm);} });
 function el(html){const d=document.createElement("div"); d.innerHTML=html.trim(); return d.firstElementChild;}
 function H(tag,attrs={},...kids){const e=document.createElement(tag); for(const[k,v] of Object.entries(attrs)){ if(k==="html") e.innerHTML=v; else if(k.startsWith("on")) e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) e.setAttribute(k,v===true?"":v);} for(const k of kids.flat()){ if(k==null) continue; e.append(k.nodeType?k:document.createTextNode(k)); } return e;}
 const shuffle=(a)=>{a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a;};
@@ -302,7 +339,7 @@ function step(){
   const pr=H("div",{class:"prog"}); s.queue.forEach((_,k)=>pr.append(H("i",{class:k<s.i?"d":k===s.i?"c":""}))); app.append(pr);
   const top=H("div",{class:"row small"},H("button",{class:"btn ghost",onclick:()=>{if(confirm("Quitter la séance ? Les réponses déjà données sont enregistrées.")){SESSION=null;render();}}},"✕ Quitter"));
   app.append(top);
-  const head=el(`<p class="small"><span class="tag">${it.comp}</span><span class="tag k">${FMTNAME[it.type]||it.type}</span>${it.rev?'<span class="tag">révision</span>':""}<span class="mute"> ${rich(COMP[it.comp].titre)}</span></p>`);
+  const head=el(`<p class="small"><span class="tag">${it.comp}</span><span class="tag k">${FMTNAME[it.type]||it.type}</span>${it.rev?'<span class="tag">révision</span>':""}<span class="mute"> ${rich(COMP[it.comp].titre,{thm:false})}</span></p>`);
   app.append(head);
   const card=H("div",{class:"card"}); app.append(card);
   const next=(res)=>{ // res: {ok, fmt, niv, graded}
@@ -342,10 +379,11 @@ RENDER.fiche=(card,it,next)=>{
 function choiceBlock(card,it,next,fmt){
   const go=()=>{
     const opts=shuffle(it.choix.map((c,k)=>Object.assign({k},c)));
-    const btns=opts.map(o=>H("button",{class:"choice",html:rich(o.t),onclick:()=>pick(o)}));
+    const hide=["hyp","outil","cex"].includes(it.type);
+    const btns=opts.map(o=>H("button",{class:"choice",html:rich(o.t,{thm:!hide}),onclick:()=>pick(o)}));
     btns.forEach(b=>card.append(b));
     function pick(o){
-      btns.forEach((b,k)=>{b.disabled=true; if(opts[k].ok) b.classList.add("ok"); else if(opts[k]===o) b.classList.add("ko");});
+      btns.forEach((b,k)=>{b.disabled=true; if(hide) b.innerHTML=rich(opts[k].t); if(opts[k].ok) b.classList.add("ok"); else if(opts[k]===o) b.classList.add("ko");});
       const good=opts.find(x=>x.ok);
       const fb=H("div",{class:"fb "+(o.ok?"ok":"ko"),html:(o.ok?"<b>Juste.</b> ":"<b>Non.</b> ")+rich(o.fb||"")+(!o.ok&&good.fb?"<br><br><b>La bonne réponse :</b> "+rich(good.fb):"")});
       card.append(fb);
@@ -359,7 +397,7 @@ function choiceBlock(card,it,next,fmt){
     card.append(ta,b);
   } else go();
 }
-["qcm","hyp","cex","outil"].forEach(t=>RENDER[t]=(card,it,next)=>{ card.append(H("div",{html:rich(it.enonce)})); choiceBlock(card,it,next,t); });
+["qcm","hyp","cex","outil"].forEach(t=>RENDER[t]=(card,it,next)=>{ const st=H("div",{html:rich(it.enonce,{thm:t==="qcm"})}); card.append(st); choiceBlock(card,it,(r)=>{ if(t!=="qcm") st.innerHTML=rich(it.enonce); next(r); },t); });
 RENDER.trou=(card,it,next)=>{
   card.append(H("div",{html:rich(it.enonce)}));
   const pf=H("div",{class:"proof"});
