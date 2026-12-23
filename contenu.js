@@ -19,7 +19,7 @@
    Les mathématiques s'écrivent en LaTeX entre $...$ (KaTeX).
    ====================================================================================== */
 window.CONTENU = {
-  meta: { version: "2026-12-11", examen: "2027-01-25", titre: "Processus stochastiques — révisions",
+  meta: { version: "2026-12-23", examen: null, titre: "Processus stochastiques — révisions",
     limites: String.raw`**Ce que le site ne fait pas.**
 - **Il ne corrige pas ta rédaction.** Sur les exercices longs, c'est toi qui coches la grille : tu peux être trop indulgent. Les exercices courts entraînent surtout à reconnaître (la bonne hypothèse, l'erreur, l'outil), pas à écrire une preuve complète. Seuls les exercices longs, rédigés sur papier, entraînent vraiment au format de l'examen.
 - **Les poids viennent de peu d'annales** : deux examens finaux et trois partiels. Ils sont indicatifs ; l'examen peut porter sur un point peu représenté.
@@ -28,6 +28,8 @@ window.CONTENU = {
 - **Parties du cours absentes ou seulement effleurées** (pas d'exercices fiables) : propriétés fines des trajectoires du brownien, sa construction (Kolmogorov), intégrale de Wiener ; preuves sur l'uniforme intégrabilité et l'inégalité maximale de Doob ; TLC des martingales (quelques questions de cours seulement) ; processus ponctuels du TD 12 (pas de corrigé disponible) ; Metropolis, Cochran, Wick ; construction de l'espérance conditionnelle ; chapitre 1 au-delà des outils (Skorokhod, Prokhorov) ; arrêt optimal (un seul exemple simple) ; chaînes à temps continu au-delà de la loi invariante.
 - **Le test avant/après** mesure une progression sur cinq exercices seulement, auto-corrigés : c'est un indicateur, pas une note.
 - **Les théorèmes cliquables** (soulignés en pointillés) ouvrent l'énoncé du poly et ses hypothèses. Certains énoncés sont condensés, et la détection se fait par le nom ou le numéro : un nom ambigu peut, rarement, ouvrir le mauvais théorème. Ils restent masqués dans les questions qui portent justement sur une hypothèse ou sur le choix de l'outil, jusqu'à ta réponse.
+- **Réciter les théorèmes est auto-évalué** : tu coches toi-même les hypothèses que tu avais. Ces cartes ne comptent donc pas pour la maîtrise des compétences. Certaines listes d'hypothèses du dictionnaire sont des rappels pratiques plutôt que des hypothèses au sens strict.
+- **Le carnet d'erreurs** garde le dernier exercice raté de chaque sorte, avec l'explication. Une erreur n'en sort que quand l'exercice est réussi. Pour un calcul généré, c'est un nouveau calcul du même type qui revient, avec d'autres nombres.
 - **La progression est gardée dans ce navigateur** : changer d'appareil ou effacer les données du navigateur la perd. Sauvegarde-la dans Réglages.
 **Ce qui a été vérifié.** Chaque calcul généré est recalculé en arithmétique exacte par un programme indépendant et recoupé par simulation ; les énoncés de théorèmes et les exercices ont été relus contre le poly et les annales par des relecteurs indépendants. Il peut malgré tout rester des erreurs : en cas de doute, le poly fait foi.`,
   },

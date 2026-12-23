@@ -1,8 +1,10 @@
 # Processus stochastiques — site de révision
 
 Site de révision pour le cours de processus stochastiques du M1 de l'ENS (D. Chafaï, 2026-2027),
-pour préparer l'examen de fin janvier 2027. Séances courtes et quotidiennes, mais l'objectif est
-l'examen : reconnaître le bon outil, mener les calculs, rédiger les preuves.
+pour préparer son examen. Séances courtes et quotidiennes, mais l'objectif est l'examen :
+reconnaître le bon outil, mener les calculs, rédiger les preuves. La date d'examen est facultative
+(Réglages) : avec une date, les révisions sont resserrées avant elle ; sans date, elles suivent
+seulement leur espacement.
 
 **En ligne : https://aemanuelli.github.io/prosto/** — ou ouvrir `index.html` dans un navigateur, sur ordinateur ou téléphone.
 Aucun compte ; la progression reste dans le navigateur (sauvegarde par copier-coller dans Réglages).
@@ -19,8 +21,12 @@ Aucun compte ; la progression reste dans le navigateur (sauvegarde par copier-co
 - 12 exercices longs d'annales à rédiger sur papier, avec corrigé détaillé et grille de correction.
 - 3 simulations (chaîne de Markov, processus de Poisson, théorème d'arrêt).
 - Théorèmes cliquables : chaque mention d'un théorème (par son nom ou son numéro du poly) ouvre son énoncé et la liste de ses hypothèses (dictionnaire de 63 théorèmes dans `src/05-theoremes.js`).
+- Réciter les théorèmes : on donne le nom, on récite l'énoncé et toutes ses hypothèses, puis on coche
+  ce qu'on avait (auto-évalué, répétition espacée propre à chaque théorème).
+- Carnet d'erreurs : chaque réponse fausse est gardée avec son explication et revient dans les séances
+  jusqu'à ce qu'elle soit réussie.
 - Répétition espacée, seuil de maîtrise par compétence, entrelacement des chapitres, vue de ce qui
-  reste avant l'examen, test avant/après sur 5 exercices d'annales réservés.
+  reste à maîtriser, test avant/après sur 5 exercices d'annales réservés.
 
 ## Limites
 

@@ -130,8 +130,12 @@ const frDate=(s)=>new Date(s+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"s
 // =====================================================================================
 const KEY="prosto-revisions-v1";
 let S;
-function blank(){return {v:1,cfg:{examen:C.meta.examen,toutOuvert:false},comp:{},items:{},papier:{},test:{avant:null,apres:null},journal:[]};}
-function load(){try{const t=localStorage.getItem(KEY); S=t?JSON.parse(t):blank();}catch(e){S=blank();} S.cfg=Object.assign({examen:C.meta.examen,toutOuvert:false},S.cfg||{}); for(const k of ["comp","items","papier"]) S[k]=S[k]||{}; S.test=S.test||{avant:null,apres:null}; S.journal=S.journal||[];}
+function blank(){return {v:1,cfg:{examen:null,toutOuvert:true,mig:2},comp:{},items:{},papier:{},thm:{},erreurs:{},test:{avant:null,apres:null},journal:[]};}
+function load(){try{const t=localStorage.getItem(KEY); S=t?JSON.parse(t):blank();}catch(e){S=blank();} S.cfg=Object.assign({examen:null,toutOuvert:true},S.cfg||{});
+  if(!S.cfg.mig){ // version 2 : la date d'examen devient facultative ; l'ancienne date par défaut est oubliée, et les chapitres ne suivent plus le calendrier du cours par défaut
+    if(S.cfg.examen==="2027-01-25") S.cfg.examen=null; S.cfg.toutOuvert=true; S.cfg.mig=2; }
+  for(const k of ["comp","items","papier","thm","erreurs"]) S[k]=S[k]||{}; S.test=S.test||{avant:null,apres:null}; S.journal=S.journal||[];}
+const hasExam=()=>!!S.cfg.examen && dayNum(S.cfg.examen)>=dayNum(todayStr());
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 load();
 
@@ -146,7 +150,8 @@ Object.entries(C.generateurs).forEach(([id,g])=>{g.id=id; GEN_BY[g.comp].push(g)
 C.problemes.forEach(p=>p.comps.forEach(c=>PROB_BY[c]&&PROB_BY[c].push(p)));
 const ORDER=C.competences.map(c=>c.id);
 const PRODUCTION=new Set(["ordre","trou","err","papier","calc","exemple"]);
-const FMTNAME={qcm:"QCM",hyp:"hypothèse manquante",cex:"contre-exemple",err:"erreur dans une preuve",ordre:"remettre en ordre",trou:"étape à compléter",outil:"quel outil ?",calc:"calcul",exemple:"exemple résolu",papier:"rédaction papier",simu:"simulation",fiche:"fiche"};
+const ITEM_BY_ID={}; C.items.forEach(it=>ITEM_BY_ID[it.id]=it);
+const FMTNAME={reciter:"réciter un théorème",qcm:"QCM",hyp:"hypothèse manquante",cex:"contre-exemple",err:"erreur dans une preuve",ordre:"remettre en ordre",trou:"étape à compléter",outil:"quel outil ?",calc:"calcul",exemple:"exemple résolu",papier:"rédaction papier",simu:"simulation",fiche:"fiche"};
 
 // =====================================================================================
 // Pédagogie : statut, maîtrise, répétition espacée
@@ -187,7 +192,7 @@ function record(id,ok,fmt,niv,itemId){
   } else if(masteryCheck(id).length===0){ s.maitrise=true; s.due=capDue(addDays(t,INTERVALS[s.box])); }
   save();
 }
-function capDue(d){const ex=S.cfg.examen; if(dayNum(d)>=dayNum(ex)-1) return addDays(ex,-2)>todayStr()?addDays(ex,-2):addDays(todayStr(),1); return d;}
+function capDue(d){if(!hasExam()) return d; const ex=S.cfg.examen; if(dayNum(d)>=dayNum(ex)-1) return addDays(ex,-2)>todayStr()?addDays(ex,-2):addDays(todayStr(),1); return d;}
 
 // choix d'un exercice pour une compétence
 function pickItem(id,opts={}){
@@ -221,6 +226,41 @@ function needOpts(id){ // oriente le choix d'exercice vers le critère de maîtr
   if(/niveau 2/.test(why)) o.minLevel=2;
   return o;
 }
+// --- Réciter les théorèmes (auto-évalué, ne compte pas pour la maîtrise) ---
+function thmAvail(t){const s=cs(t.comp); return s.fiche||s.n>0;}
+function thmState(id){const s=S.thm[id]; if(!s) return "nouveau"; return dayNum(s.due)<=dayNum(todayStr())?"du":"su";}
+function thmDue(){
+  const t=dayNum(todayStr());
+  const old=C.theoremes.filter(x=>S.thm[x.id]&&dayNum(S.thm[x.id].due)<=t).sort((a,b)=>dayNum(S.thm[a.id].due)-dayNum(S.thm[b.id].due));
+  const neu=C.theoremes.filter(x=>!S.thm[x.id]&&thmAvail(x)).sort((a,b)=>ORDER.indexOf(a.comp)-ORDER.indexOf(b.comp));
+  return old.concat(neu);
+}
+function recordThm(id,frac){
+  const t=todayStr(), s=S.thm[id]||(S.thm[id]={box:-1,due:t,n:0,ok:0,last:null});
+  s.n++; s.last=t;
+  if(frac>=1){ s.ok++; s.box=Math.min(INTERVALS.length-1,s.box+1); s.due=capDue(addDays(t,INTERVALS[s.box])); }
+  else { s.box=-1; s.due=addDays(t,1); }
+  save(); return s;
+}
+// --- Carnet d'erreurs : chaque réponse fausse est gardée avec son explication et revient tant qu'elle n'est pas réussie ---
+function errKey(it){return it.id?it.id:it.gen?"gen:"+it.gen:it.prob?"prob:"+it.prob:null;}
+function logError(it,res){
+  const k=errKey(it); if(!k) return; const t=todayStr();
+  const e=S.erreurs[k]||(S.erreurs[k]={key:k,comp:it.comp,type:it.type,n:0,first:t});
+  e.n++; e.d=t; e.due=addDays(t,e.n>1?2:1); e.resolved=null; e.comp=it.comp; e.type=res.fmt||it.type;
+  if(it.gen){e.gen=it.gen; e.niv=it.niv||1;} if(it.prob) e.prob=it.prob;
+  e.tr=res.trace||{};
+  const keys=Object.keys(S.erreurs); if(keys.length>250){ keys.filter(x=>S.erreurs[x].resolved).sort((a,b)=>dayNum(S.erreurs[a].resolved)-dayNum(S.erreurs[b].resolved)).slice(0,keys.length-250).forEach(x=>delete S.erreurs[x]); }
+  save();
+}
+function resolveError(it){const k=errKey(it), e=k&&S.erreurs[k]; if(e&&!e.resolved){ e.resolved=todayStr(); save(); return true;} return false;}
+function openErrors(){return Object.values(S.erreurs).filter(e=>!e.resolved);}
+function errItem(e){ // l'exercice à refaire : le même pour un exercice fixe, une nouvelle instance pour un calcul généré
+  if(e.prob) return null;
+  if(e.gen){ const g=C.generateurs[e.gen]; if(!g) return null; return {type:"calc",gen:e.gen,seed:(Math.random()*2**31)|0,niv:Math.min(g.niveaux||1,e.niv||1),comp:g.comp,carnet:true}; }
+  const it=ITEM_BY_ID[e.key]; return it?Object.assign({},it,{carnet:true}):null;
+}
+function carnetDue(max){const t=dayNum(todayStr()); return openErrors().filter(e=>dayNum(e.due)<=t).sort((a,b)=>dayNum(a.due)-dayNum(b.due)).map(errItem).filter(Boolean).slice(0,max);}
 function dueReviews(){const t=dayNum(todayStr()); return ORDER.filter(id=>cs(id).maitrise&&cs(id).due&&dayNum(cs(id).due)<=t).sort((a,b)=>COMP[b].poids-COMP[a].poids);}
 function buildSession(focus){
   const q=[];
@@ -235,13 +275,17 @@ function buildSession(focus){
   const blocks=[];
   learning.forEach(id=>{const b=[]; if(!cs(id).fiche) b.push({type:"fiche",comp:id}); const n=cs(id).n===0?4:3; const used=new Set(); let gu=0; for(let k=0;k<8&&b.filter(x=>x.type!=="fiche").length<n;k++){const it=pickItem(id,{genUsed:gu,exclude:used}); if(!it) continue; if(it.id){ if(used.has(it.id)) continue; used.add(it.id);} else gu+=0.6; b.push(Object.assign({},it,{comp:id}));} blocks.push(b);});
   if(ORDER.filter(id=>base(id)).length>=4){const it=pickItem("T1"); if(it) q.push(Object.assign({},it,{comp:"T1"}));}
+  // en plus : jusqu'à 2 erreurs du carnet à refaire et 2 théorèmes à réciter
+  const extra=carnetDue(2).concat(thmDue().slice(0,2).map(t=>({type:"reciter",thm:t.id,comp:t.comp})));
+  const extraIds=new Set(extra.map(x=>x.id).filter(Boolean)), keep=x=>!(x.id&&extraIds.has(x.id));
   const nBase=ORDER.filter(id=>base(id)).length;
   let all;
   if(nBase>=3){ // entrelacement des chapitres dès que quelques bases sont acquises ; une fiche reste avant son bloc
     const firsts=blocks.map(b=>b[0]&&b[0].type==="fiche"?b.shift():null).filter(Boolean);
-    all=firsts.concat(shuffle(q.concat(blocks.flat())));
-  } else all=blocks.flat().concat(q);
-  return all.slice(0,14);
+    const main=shuffle(q.concat(blocks.flat()).filter(keep)).slice(0,Math.max(0,13-firsts.length));
+    all=firsts.concat(shuffle(main.concat(extra)));
+  } else all=blocks.flat().concat(q).filter(keep).slice(0,13).concat(extra);
+  return all;
 }
 // =====================================================================================
 // Navigation
@@ -260,24 +304,33 @@ function stats(){
   return {n:ids.length,nm:m.length,pct:Math.round(100*w/tot)};
 }
 function vAccueil(){
-  const st=stats(), d=dayNum(S.cfg.examen)-dayNum(todayStr()), due=dueReviews(), fr=frontier();
+  const ex=hasExam(), st=stats(), d=ex?dayNum(S.cfg.examen)-dayNum(todayStr()):null, due=dueReviews(), fr=frontier();
+  const tdn=dayNum(todayStr()), errOpen=openErrors(), errDue=errOpen.filter(e=>dayNum(e.due)<=tdn&&!e.prob), thd=thmDue();
   app.innerHTML="";
   app.append(H("h1",{},"Processus stochastiques"));
-  app.append(el(`<div class="row"><div class="kpi"><span class="mute small">Examen</span><b>${d>0?"J−"+d:"passé"}</b><span class="small">${frDate(S.cfg.examen)}</span></div><div class="kpi"><span class="mute small">Maîtrisé (pondéré par les annales)</span><b>${st.pct} %</b><span class="small">${st.nm} compétences sur ${st.n}</span></div></div>`));
+  const k1=ex?`<span class="mute small">Examen</span><b>${d>0?"J−"+d:"aujourd'hui"}</b><span class="small">${frDate(S.cfg.examen)}</span>`
+    :`<span class="mute small">À revoir aujourd'hui</span><b>${due.length+errDue.length+thd.length}</b><span class="small">${due.length} compétence(s) · ${errDue.length} erreur(s) · ${thd.length} théorème(s)</span>`;
+  app.append(el(`<div class="row"><div class="kpi">${k1}</div><div class="kpi"><span class="mute small">Maîtrisé (pondéré par les annales)</span><b>${st.pct} %</b><span class="small">${st.nm} compétences sur ${st.n}</span></div></div>`));
   const box=H("div",{class:"card"});
   box.append(H("h3",{},"Séance du jour"));
   const learn=fr.filter(id=>cs(id).n>0).slice(0,2).concat(fr.filter(id=>cs(id).n===0).slice(0,1)).slice(0,2).map(id=>`<b>${id}</b> ${rich(COMP[id].titre)}`).join("<br>");
   box.append(el(`<p class="small">${due.length?`<b>${due.length}</b> compétence(s) à réviser aujourd'hui.<br>`:""}${learn?"À travailler : <br>"+learn:"Tout ce qui est ouvert est maîtrisé : passe aux exercices longs."}</p>`));
-  box.append(el(`<p class="small mute">Environ 15 minutes. Une réponse fausse n'est pas grave : c'est en se trompant puis en lisant le retour qu'on retient.</p>`));
+  box.append(el(`<p class="small mute">Environ 15 à 20 minutes. Une réponse fausse n'est pas grave : c'est en se trompant puis en lisant le retour qu'on retient.</p>`));
   box.append(H("button",{class:"btn wide",onclick:()=>runSession(buildSession())},"Commencer"));
   app.append(box);
-  if(!S.test.avant) app.append(el(`<div class="card fb warn small"><b>Avant de commencer pour de bon :</b> fais le test « avant » (onglet Test, environ 1 h 30 sur papier). Il est normal d'y réussir peu ; il sert à mesurer ta progression fin janvier.</div>`));
-  // à revoir avant l'examen
-  const c=H("div",{class:"card"}); c.append(H("h3",{},"Ce qui reste avant l'examen"));
+  if(!S.test.avant) app.append(el(`<div class="card fb warn small"><b>Avant de commencer pour de bon :</b> fais le test « avant » (onglet Test, environ 1 h 30 sur papier). Il est normal d'y réussir peu ; il sert à mesurer ta progression quand tu le referas plus tard.</div>`));
+  // carnet d'erreurs et théorèmes
+  const mem=H("div",{class:"card"}); mem.append(H("h3",{style:"margin-top:0"},"Mémoire"));
+  mem.append(H("div",{class:"skill",onclick:vCarnet},H("span",{class:"sid"},"✗"),H("span",{style:"flex:1"},"Carnet d'erreurs"),H("span",{class:"small mute"},errOpen.length?`${errDue.length} à refaire · ${errOpen.length} en tout`:"vide")));
+  mem.append(H("div",{class:"skill",onclick:vTheoremes},H("span",{class:"sid"},"Th"),H("span",{style:"flex:1"},"Réciter les théorèmes"),H("span",{class:"small mute"},thd.length?`${thd.length} à réciter`:"rien aujourd'hui")));
+  mem.append(el(`<p class="small mute">Les séances en reprennent deux de chaque. Ces pages servent à en faire plus, ou à tout relire avant un examen.</p>`));
+  app.append(mem);
+  // ce qui reste
+  const c=H("div",{class:"card"}); c.append(H("h3",{},ex?"Ce qui reste avant l'examen":"Ce qui reste à maîtriser"));
   const rest=ORDER.filter(id=>COMP[id].ch!=="T"&&!cs(id).maitrise);
   const strong=rest.filter(id=>COMP[id].poids>=4), weak=rest.filter(id=>COMP[id].poids<4);
-  const days=Math.max(1,d-3);
-  c.append(el(`<p class="small">${rest.length} compétences non maîtrisées, dont <b>${strong.length}</b> à fort poids aux annales. Il reste ${d>0?d:0} jours : au rythme d'une nouvelle compétence par jour, ${rest.length<=days?"c'est faisable, avec les 3 derniers jours pour les révisions.":"il faudra en voir deux certains jours, en priorité celles à fort poids."}</p>`));
+  const days=ex?Math.max(1,d-3):0;
+  c.append(el(`<p class="small">${rest.length} compétences non maîtrisées, dont <b>${strong.length}</b> à fort poids aux annales${ex?`. Il reste ${d} jour(s) : au rythme d'une nouvelle compétence par jour, ${rest.length<=days?"c'est faisable, avec les 3 derniers jours pour les révisions.":"il faudra en voir deux certains jours, en priorité celles à fort poids."}`:" ; les plus importantes d'abord."}</p>`));
   const list=H("div",{});
   strong.concat(weak).slice(0,12).forEach(id=>list.append(skillRow(id)));
   c.append(list);
@@ -329,7 +382,7 @@ function vSkill(id){
 let SESSION=null;
 function runSession(queue,focus){
   if(!queue.length){alert("Rien à proposer pour l'instant."); return;}
-  SESSION={queue,i:0,ok:0,n:0,focus,res:[]};
+  SESSION={queue,i:0,ok:0,n:0,focus,res:[],errNew:0,errFixed:0,thm:[]};
   step();
 }
 function step(){
@@ -339,11 +392,12 @@ function step(){
   const pr=H("div",{class:"prog"}); s.queue.forEach((_,k)=>pr.append(H("i",{class:k<s.i?"d":k===s.i?"c":""}))); app.append(pr);
   const top=H("div",{class:"row small"},H("button",{class:"btn ghost",onclick:()=>{if(confirm("Quitter la séance ? Les réponses déjà données sont enregistrées.")){SESSION=null;render();}}},"✕ Quitter"));
   app.append(top);
-  const head=el(`<p class="small"><span class="tag">${it.comp}</span><span class="tag k">${FMTNAME[it.type]||it.type}</span>${it.rev?'<span class="tag">révision</span>':""}<span class="mute"> ${rich(COMP[it.comp].titre,{thm:false})}</span></p>`);
+  const head=el(`<p class="small"><span class="tag">${it.comp}</span><span class="tag k">${FMTNAME[it.type]||it.type}</span>${it.rev?'<span class="tag">révision</span>':""}${it.carnet?'<span class="tag">carnet d\'erreurs</span>':""}<span class="mute"> ${it.type==="reciter"?"":rich(COMP[it.comp].titre,{thm:false})}</span></p>`);
   app.append(head);
   const card=H("div",{class:"card"}); app.append(card);
   const next=(res)=>{ // res: {ok, fmt, niv, graded}
-    if(res&&res.graded!==false){ s.n++; if(res.ok) s.ok++; s.res.push({comp:it.comp,ok:res.ok}); record(it.comp,res.ok,res.fmt||it.type,res.niv||it.niveau||1,it.id); }
+    if(res&&res.graded!==false){ s.n++; if(res.ok) s.ok++; s.res.push({comp:it.comp,ok:res.ok}); record(it.comp,res.ok,res.fmt||it.type,res.niv||it.niveau||1,it.id);
+      if(!res.ok){ logError(it,res); s.errNew++; } else if(resolveError(it)) s.errFixed++; }
     const b=H("button",{class:"btn wide",onclick:()=>{s.i++; step();}},s.i+1<s.queue.length?"Continuer":"Terminer");
     card.append(b); b.scrollIntoView({behavior:"smooth",block:"nearest"});
   };
@@ -358,6 +412,8 @@ function finish(){
   const c=H("div",{class:"card"});
   c.append(el(`<p>${s.ok} bonne(s) réponse(s) sur ${s.n}.</p>`));
   Object.entries(by).forEach(([id,r])=>{const why=masteryCheck(id); c.append(el(`<p class="small"><b>${id}</b> ${r.ok}/${r.n} — ${cs(id).maitrise?"maîtrisée ✓":"encore : "+esc(why[0]||"")}</p>`));});
+  if(s.errNew||s.errFixed) c.append(el(`<p class="small">Carnet d'erreurs : ${s.errNew?`<b>${s.errNew}</b> erreur(s) notée(s), elles reviendront demain`:""}${s.errNew&&s.errFixed?" ; ":""}${s.errFixed?`<b>${s.errFixed}</b> erreur(s) corrigée(s)`:""}.</p>`));
+  if(s.thm.length) c.append(el(`<p class="small">Théorèmes récités : ${s.thm.filter(x=>x>=1).length} complets sur ${s.thm.length}. Ceux qui étaient incomplets reviennent demain.</p>`));
   app.append(c);
   const sugg=C.problemes.filter(p=>p.comps.every(id=>base(id))&&!(S.papier[p.id])).slice(0,1)[0];
   if(sugg){const d=H("div",{class:"card fb info"}); d.append(el(`<p class="small"><b>Exercice long conseillé</b> (sur papier, ${sugg.duree||30} min) : ${rich(sugg.titre)}. C'est ce format qui ressemble à l'examen.</p>`)); d.append(H("button",{class:"btn sec",onclick:()=>vProbleme(sugg.id)},"Ouvrir")); app.append(d);}
@@ -388,7 +444,7 @@ function choiceBlock(card,it,next,fmt){
       const fb=H("div",{class:"fb "+(o.ok?"ok":"ko"),html:(o.ok?"<b>Juste.</b> ":"<b>Non.</b> ")+rich(o.fb||"")+(!o.ok&&good.fb?"<br><br><b>La bonne réponse :</b> "+rich(good.fb):"")});
       card.append(fb);
       if(it.explication) card.append(H("div",{class:"small",html:rich(it.explication)}));
-      next({ok:!!o.ok,fmt});
+      next({ok:!!o.ok,fmt,trace:{enonce:(it.enonce||"")+(it.question?"\n\n"+it.question:""),rep:o.t,fb:o.fb||"",sol:good.t,solfb:good.fb||"",expl:it.explication||""}});
     }
   };
   if(["hyp","outil","cex"].includes(it.type)&&!it.direct){
@@ -420,7 +476,7 @@ RENDER.err=(card,it,next)=>{
     const ok=k===it.fausse; ls[it.fausse].classList.add(ok?"ok":"ko"); if(!ok) ls[k].classList.add("ko");
     card.append(H("div",{class:"fb "+(ok?"ok":"ko"),html:(ok?"<b>Bien vu.</b> ":"<b>Non, l'erreur est à la ligne surlignée.</b> ")+rich(it.explication)}));
     if(!ok && it.pourquoiPas && it.pourquoiPas[k]) card.append(H("div",{class:"small",html:"<b>La ligne que tu as choisie :</b> "+rich(it.pourquoiPas[k])}));
-    next({ok,fmt:"err"});
+    next({ok,fmt:"err",trace:{enonce:it.enonce,rep:it.lignes[k],fb:(it.pourquoiPas&&it.pourquoiPas[k])||"",sol:it.lignes[it.fausse],expl:it.explication||""}});
   }
 };
 RENDER.ordre=(card,it,next)=>{
@@ -438,7 +494,7 @@ RENDER.ordre=(card,it,next)=>{
     [...chosen.children].forEach((d,i)=>d.classList.add(seq[i].k===i?"ok":"ko"));
     const first=seq.findIndex((o,i)=>o.k!==i);
     card.append(H("div",{class:"fb "+(ok?"ok":"ko"),html:(ok?"<b>Bon ordre.</b> ":"<b>Pas tout à fait</b> (première étape mal placée : n° "+(first+1)+"). Ordre correct :<br>"+it.etapes.map((t,i)=>(i+1)+". "+rich(t)).join("<br>")+"<br><br>")+rich(it.explication||"")}));
-    next({ok,fmt:"ordre"});
+    next({ok,fmt:"ordre",trace:{enonce:it.enonce,rep:seq.map((o,i)=>(i+1)+". "+o.t).join("\n"),sol:it.etapes.map((t,i)=>(i+1)+". "+t).join("\n"),expl:it.explication||""}});
   }},"Valider");
   card.append(reset,val);
 };
@@ -448,7 +504,7 @@ function answerInputs(rep){
   if(rep.type==="nombre"){ const i=H("input",{class:"ans",inputmode:"text",autocomplete:"off",autocapitalize:"off",placeholder:"ta réponse, ex. 3/8"}); inputs.push(i); wrap.append(i); }
   else if(rep.type==="vecteur"){ rep.noms.forEach(n=>{wrap.append(H("label",{class:"lbl",html:rich(n)})); const i=H("input",{class:"ans",autocomplete:"off",autocapitalize:"off"}); inputs.push(i); wrap.append(i);}); }
   else if(rep.type==="ensemble"){ rep.options.forEach(o=>{const cb=H("input",{type:"checkbox",value:o}); inputs.push(cb); wrap.append(H("label",{class:"chk"},cb,H("span",{html:rich(o)})));}); }
-  return {wrap,inputs,check(){
+  return {wrap,inputs,typed(){return rep.type==="ensemble"?inputs.filter(c=>c.checked).map(c=>c.value).join(" ; ")||"(rien coché)":inputs.map(i=>i.value).join(" ; ");},check(){
     if(rep.type==="nombre"){ const r=PS.compare(inputs[0].value,rep.valeur); return r; }
     if(rep.type==="vecteur"){ const rs=inputs.map((i,k)=>PS.compare(i.value,rep.valeurs[k])); if(rs.some(r=>r.illisible||r.vide)) return rs.find(r=>r.illisible||r.vide); rs.forEach((r,k)=>inputs[k].classList.add(r.ok?"ok":"ko")); return {ok:rs.every(r=>r.ok),approx:rs.some(r=>r.approx),msg:rs.find(r=>r.msg)&&rs.find(r=>r.msg).msg}; }
     if(rep.type==="ensemble"){ const got=inputs.filter(c=>c.checked).map(c=>c.value).sort(), exp=rep.valeurs.slice().sort(); return {ok:JSON.stringify(got)===JSON.stringify(exp)}; }
@@ -466,7 +522,7 @@ RENDER.calc=(card,it,next)=>{
     if(r.illisible||r.vide){ msg.innerHTML=`<div class="fb warn small">${esc(r.msg)}</div>`; return; }
     b.remove(); A.inputs.forEach(i=>i.disabled=true); if(inst.reponse.type==="nombre") A.inputs[0].classList.add(r.ok?"ok":"ko");
     msg.innerHTML=`<div class="fb ${r.ok?"ok":"ko"}"><b>${r.ok?"Juste.":"Non."}</b> ${r.msg?esc(r.msg):""}<br>${rich(inst.correction)}</div>`;
-    next({ok:r.ok,fmt:"calc",niv:it.niv});
+    next({ok:r.ok,fmt:"calc",niv:it.niv,trace:{enonce:inst.enonce,[inst.reponse.type==="ensemble"?"rep":"repTxt"]:A.typed(),sol:inst.correction||""}});
   }},"Valider");
   card.append(b);
 };
@@ -493,7 +549,7 @@ RENDER.exemple=(card,it,next)=>{
     b.remove(); let all=true;
     rs.forEach((r,k)=>{ const c=checks[k]; c.A.inputs.forEach(i=>{i.disabled=true; if(c.s.r.type==="nombre") i.classList.add(r.ok?"ok":"ko");}); if(!r.ok){all=false; c.d.append(H("div",{class:"small",html:"Attendu : "+rich(c.s.sol)}));} });
     msg.innerHTML=`<div class="fb ${all?"ok":"ko"}"><b>${all?"Juste.":"Pas encore."}</b> ${rich(inst.correction||"")}</div>`;
-    next({ok:all,fmt:"exemple",niv:it.niv});
+    next({ok:all,fmt:"exemple",niv:it.niv,trace:{enonce:inst.enonce,repTxt:checks.map(c=>c.A.typed()).join(" | "),sol:checks.map(c=>c.s.t+" → "+c.s.sol).join("\n")+"\n\n"+(inst.correction||"")}});
   }},"Valider");
   card.append(b);
 };
@@ -503,7 +559,29 @@ RENDER.simu=(card,it,next)=>{
   if(it.choix){ const q=H("div",{html:"<br>"+rich(it.question)}); card.append(q); choiceBlock(card,Object.assign({},it,{type:"qcm"}),next,"simu"); }
   else next({graded:false});
 };
-RENDER.papier=(card,it,next)=>{ const p=C.problemes.find(x=>x.id===it.prob); papierView(card,p,(score)=>next({ok:score>=0.6,fmt:"papier",niv:3})); };
+RENDER.papier=(card,it,next)=>{ const p=C.problemes.find(x=>x.id===it.prob); papierView(card,p,(score)=>next({ok:score>=0.6,fmt:"papier",niv:3,trace:{enonce:p.titre,expl:"Auto-correction : "+Math.round(100*score)+" % des points de la grille."}})); };
+RENDER.reciter=(card,it,next)=>{
+  const t=THM[it.thm];
+  card.append(el(`<p class="small mute">Récite de mémoire, sur papier ou à voix haute, l'énoncé complet <b>avec toutes ses hypothèses</b>. Puis retourne la carte et compare.</p>`));
+  card.append(H("h3",{style:"margin-top:0",html:rich(t.nom,{thm:false})}));
+  card.append(H("p",{class:"small mute"},t.ref));
+  const ta=H("textarea",{placeholder:"Hypothèses, puis conclusion. Écrire aide à retenir ; ce texte n'est pas corrigé."}); card.append(ta);
+  const b=H("button",{class:"btn",onclick:()=>{b.remove(); ta.disabled=true; reveal();}},"Retourner la carte"); card.append(b);
+  function reveal(){
+    card.append(H("div",{class:"fb info",html:"<b>Le poly</b> ("+esc(t.ref)+")<br>"+rich(t.enonce,{thm:false})}));
+    if(t.note) card.append(H("div",{class:"fb warn small",html:rich(t.note,{thm:false})}));
+    card.append(el(`<p class="small"><b>Coche seulement ce que ta réponse contenait.</b> Une hypothèse à peu près juste (« X intégrable » au lieu de « X de carré intégrable ») ne compte pas.</p>`));
+    const pts=(t.hyp||[]).concat(["la conclusion exacte (ce que le théorème affirme, et en quel sens)"]);
+    const boxes=pts.map(h=>{const cb=H("input",{type:"checkbox"}); card.append(H("label",{class:"chk"},cb,H("span",{class:"small",html:rich(h,{thm:false})}))); return cb;});
+    const v=H("button",{class:"btn",onclick:()=>{
+      v.remove(); boxes.forEach(x=>x.disabled=true);
+      const frac=boxes.filter(x=>x.checked).length/boxes.length, st=recordThm(t.id,frac);
+      if(SESSION) SESSION.thm.push(frac);
+      card.append(H("div",{class:"fb "+(frac>=1?"ok":"ko"),html:frac>=1?"<b>Complet.</b> Prochaine récitation : "+esc(frDate(st.due).replace(/\.$/,""))+".":"<b>Il manquait "+boxes.filter(x=>!x.checked).length+" point(s).</b> Ce théorème revient demain."}));
+      next({graded:false});
+    }},"Valider"); card.append(v);
+  }
+};
 
 // =====================================================================================
 // Exercices longs (papier)
@@ -521,7 +599,7 @@ function vProbleme(id){
   const p=C.problemes.find(x=>x.id===id); app.innerHTML=""; window.scrollTo(0,0);
   app.append(H("button",{class:"btn ghost",onclick:()=>{tab="longs";render();}},"← Exercices longs"));
   const card=H("div",{class:"card"}); app.append(card);
-  papierView(card,p,(score)=>{ p.comps.forEach(c=>record(c,score>=0.6,"papier",3)); });
+  papierView(card,p,(score)=>{ p.comps.forEach(c=>record(c,score>=0.6,"papier",3)); const it={prob:p.id,comp:p.comps[0],type:"papier"}; if(score<0.6) logError(it,{fmt:"papier",trace:{enonce:p.titre,expl:"Auto-correction : "+Math.round(100*score)+" % des points de la grille."}}); else resolveError(it); });
 }
 function papierView(card,p,done){
   card.append(H("h2",{style:"margin-top:0",html:rich(p.titre)}));
@@ -551,6 +629,61 @@ function papierView(card,p,done){
 }
 
 // =====================================================================================
+// Carnet d'erreurs
+// =====================================================================================
+function backBtn(){return H("button",{class:"btn ghost",onclick:render},"← Retour");}
+function errDetails(e){
+  const d=H("details",{class:"card",style:"padding:10px 14px"});
+  const it=e.key.startsWith("gen:")?null:ITEM_BY_ID[e.key], p=e.prob&&C.problemes.find(x=>x.id===e.prob);
+  d.append(H("summary",{html:`<span class="sid">${esc(e.comp)}</span> ${esc(FMTNAME[e.type]||e.type)} <span class="small mute">· ${esc(frDate(e.d))}${e.n>1?" · "+e.n+" fois":""}</span>`}));
+  let filled=false;
+  d.addEventListener("toggle",()=>{ if(!d.open||filled) return; filled=true; const tr=e.tr||{}, b=H("div",{class:"small"});
+    if(tr.enonce) b.append(H("div",{html:rich(tr.enonce)}));
+    if(tr.rep||tr.repTxt) b.append(H("div",{class:"fb ko",html:"<b>Ta réponse :</b> "+(tr.rep?rich(tr.rep):esc(tr.repTxt))+(tr.fb?"<br>"+rich(tr.fb):"")}));
+    if(tr.sol) b.append(H("div",{class:"fb ok",html:"<b>"+(e.gen?"Correction":"Bonne réponse")+" :</b> "+rich(tr.sol)+(tr.solfb?"<br>"+rich(tr.solfb):"")}));
+    if(tr.expl) b.append(H("div",{html:rich(tr.expl)}));
+    if(e.gen) b.append(el(`<p class="mute">Un calcul généré revient avec d'autres nombres.</p>`));
+    const ri=errItem(e);
+    if(ri) b.append(H("button",{class:"btn sec",onclick:()=>runSession([ri])},"Refaire maintenant"));
+    if(p) b.append(H("button",{class:"btn sec",onclick:()=>vProbleme(p.id)},"Refaire l'exercice long"));
+    if(!it&&!e.gen&&!p) b.append(el(`<p class="mute">Cet exercice n'existe plus dans cette version du site.</p>`));
+    d.append(b); });
+  return d;
+}
+function vCarnet(){
+  app.innerHTML=""; window.scrollTo(0,0); app.append(backBtn());
+  app.append(H("h1",{},"Carnet d'erreurs"));
+  app.append(el(`<p class="small">Chaque réponse fausse est gardée ici avec son explication. Elle revient dans tes séances le lendemain, puis tous les deux jours, jusqu'à ce que tu la réussisses : c'est la réussite qui la retire, pas un clic. Avant un examen, relis surtout les erreurs faites plusieurs fois.</p>`));
+  const t=dayNum(todayStr()), open=openErrors(), due=open.filter(e=>dayNum(e.due)<=t);
+  const redo=open.slice().sort((a,b)=>dayNum(a.due)-dayNum(b.due)).map(errItem).filter(Boolean).slice(0,10);
+  if(redo.length) app.append(H("button",{class:"btn wide",onclick:()=>runSession(shuffle(redo))},`Refaire ${redo.length} erreur(s) maintenant`));
+  if(!open.length) app.append(el(`<div class="card small">Aucune erreur en attente.${Object.keys(S.erreurs).length?"":" Les erreurs des séances s'ajouteront ici."}</div>`));
+  else app.append(el(`<p class="small mute">${open.length} en attente, dont ${due.length} à refaire aujourd'hui.</p>`));
+  ORDER.forEach(id=>{ const es=open.filter(e=>e.comp===id).sort((a,b)=>b.n-a.n||dayNum(b.d)-dayNum(a.d)); if(!es.length) return;
+    app.append(H("h3",{html:`<span class="sid">${id}</span> `+rich(COMP[id].titre,{thm:false})})); es.forEach(e=>app.append(errDetails(e))); });
+  const done=Object.values(S.erreurs).filter(e=>e.resolved).sort((a,b)=>dayNum(b.resolved)-dayNum(a.resolved));
+  if(done.length){ const d=H("details",{}); d.append(H("summary",{},`Erreurs corrigées (${done.length})`)); done.forEach(e=>d.append(errDetails(e))); app.append(d); }
+}
+
+// =====================================================================================
+// Réciter les théorèmes
+// =====================================================================================
+function vTheoremes(){
+  app.innerHTML=""; window.scrollTo(0,0); app.append(backBtn());
+  app.append(H("h1",{},"Réciter les théorèmes"));
+  app.append(el(`<p class="small">On te donne le nom ; tu récites l'énoncé avec <b>toutes</b> ses hypothèses, puis tu compares au poly et tu coches ce que tu avais. Un théorème entre ici dès que tu as ouvert la fiche de sa compétence. Récité en entier, il revient dans 2, 4, 7… jours ; sinon, le lendemain. C'est toi qui te notes : ces cartes ne comptent pas pour la maîtrise des compétences.</p>`));
+  const due=thmDue();
+  if(due.length) app.append(H("button",{class:"btn wide",onclick:()=>runSession(due.slice(0,10).map(t=>({type:"reciter",thm:t.id,comp:t.comp})))},`Réciter ${Math.min(10,due.length)} théorème(s)`));
+  else { const nxt=Object.values(S.thm).map(s=>s.due).sort()[0]; app.append(el(`<div class="card small">Rien à réciter aujourd'hui.${nxt?" Prochaine récitation : "+esc(frDate(nxt).replace(/\.$/,""))+".":" Ouvre la fiche d'une compétence pour faire entrer ses théorèmes."}</div>`)); }
+  const lbl={nouveau:"à apprendre",du:"à réciter",su:"su"};
+  C.chapitres.forEach(ch=>{ const ts=C.theoremes.filter(t=>COMP[t.comp].ch===ch.id); if(!ts.length) return;
+    const card=H("div",{class:"card"}); card.append(H("h3",{style:"margin-top:0"},ch.titre));
+    ts.forEach(t=>{ const s=S.thm[t.id], st=thmState(t.id), av=thmAvail(t)||!!s;
+      card.append(H("div",{class:"skill",onclick:()=>showThm(t.id)},H("span",{class:"dot "+(s?(st==="su"?"m":"r"):av?"n":"l")}),H("span",{style:"flex:1",html:rich(t.nom,{thm:false})+` <span class="small mute">${esc(t.ref)}</span>`}),H("span",{class:"small mute"},s?(st==="su"?"su · "+frDate(s.due):lbl[st]):av?lbl.nouveau:"fiche pas ouverte")));});
+    app.append(card); });
+}
+
+// =====================================================================================
 // Simulations
 // =====================================================================================
 function vSimus(){
@@ -564,13 +697,13 @@ function vSimus(){
 // =====================================================================================
 function vTest(){
   app.innerHTML=""; app.append(H("h1",{},"Test avant / après"));
-  app.append(el(`<div class="card small">Cinq exercices d'annales qui n'apparaissent nulle part ailleurs dans le site. Tu les fais une première fois maintenant (<b>avant</b>), sur papier, sans corrigé. Garde ta copie. Fin janvier, tu les refais (<b>après</b>) sur une nouvelle feuille, puis tu corriges les deux copies avec la même grille. L'écart mesure ce que le site t'a apporté.<br><br>Durée totale conseillée : 1 h 30 (environ 18 min par exercice). Il est normal de ne presque rien réussir au test avant.</div>`));
+  app.append(el(`<div class="card small">Cinq exercices d'annales qui n'apparaissent nulle part ailleurs dans le site. Tu les fais une première fois maintenant (<b>avant</b>), sur papier, sans corrigé. Garde ta copie. Plus tard (après au moins trois semaines de travail, ou quelques jours avant ton examen si tu en as un), tu les refais (<b>après</b>) sur une nouvelle feuille, puis tu corriges les deux copies avec la même grille. L'écart mesure ce que le site t'a apporté.<br><br>Durée totale conseillée : 1 h 30 (environ 18 min par exercice). Il est normal de ne presque rien réussir au test avant.</div>`));
   const t=S.test;
   const state=!t.avant?"avant":!t.apres?"apres":"fini";
   if(state!=="fini"){
     const c=H("div",{class:"card"});
     c.append(H("h2",{style:"margin-top:0"},state==="avant"?"Test avant":"Test après"));
-    if(state==="apres") c.append(el(`<p class="small">Test avant fait le ${frDate(t.avant.d)}. Conseillé : refaire le test après vers le ${frDate(addDays(S.cfg.examen,-5))}.</p>`));
+    if(state==="apres") c.append(el(`<p class="small">Test avant fait le ${frDate(t.avant.d)}. ${hasExam()?"Conseillé : refaire le test après vers le "+frDate(addDays(S.cfg.examen,-5))+".":"Conseillé : attendre au moins trois semaines, et qu'une bonne partie des compétences soient maîtrisées."}</p>`));
     C.test.forEach((ex,k)=>{c.append(H("h3",{html:`Exercice ${k+1} — ${rich(ex.titre)}`})); c.append(el(`<p class="small mute">${esc(ex.source)}</p>`)); c.append(H("div",{html:rich(ex.enonce)})); const ol=H("ol",{}); ex.questions.forEach(q=>ol.append(H("li",{html:rich(q.q)}))); c.append(ol);});
     c.append(H("button",{class:"btn wide",onclick:()=>{ if(state==="avant"){ if(!confirm("Tu as fini ta copie du test avant ? Le corrigé ne sera montré qu'après le test après.")) return; t.avant={d:todayStr()}; } else { t.apres={d:todayStr(),notes:{}}; } save(); vTest(); }},state==="avant"?"J'ai terminé le test avant":"J'ai terminé le test après : corriger mes deux copies"));
     app.append(c);
@@ -599,10 +732,13 @@ function vTest(){
 function vReglages(){
   app.innerHTML=""; app.append(H("h1",{},"Réglages"));
   const c=H("div",{class:"card"});
-  const di=H("input",{type:"date",class:"ans",value:S.cfg.examen,onchange:(e)=>{S.cfg.examen=e.target.value; save();}});
-  c.append(H("label",{class:"lbl"},"Date de l'examen"),di);
-  const cb=H("input",{type:"checkbox",onchange:(e)=>{S.cfg.toutOuvert=e.target.checked; save();}}); cb.checked=S.cfg.toutOuvert;
-  c.append(H("label",{class:"chk"},cb,H("span",{class:"small"},"Ouvrir tous les chapitres sans attendre le calendrier du cours (Poisson ouvre le 16/12, brownien le 13/01).")));
+  const di=H("input",{type:"date",class:"ans",value:S.cfg.examen||addDays(todayStr(),30),min:todayStr(),onchange:(e)=>{ if(hx.checked&&e.target.value){S.cfg.examen=e.target.value; save();} }});
+  const hx=H("input",{type:"checkbox",onchange:(e)=>{ S.cfg.examen=e.target.checked?(di.value||addDays(todayStr(),30)):null; di.style.display=e.target.checked?"":"none"; save(); }}); hx.checked=!!S.cfg.examen;
+  di.style.display=hx.checked?"":"none";
+  c.append(H("label",{class:"chk"},hx,H("span",{},"J'ai un examen à une date précise")),di);
+  c.append(el(`<p class="small mute">Facultatif. Avec une date, l'accueil affiche le compte à rebours et les révisions sont resserrées pour tomber avant l'examen. Sans date, elles suivent seulement leur espacement (2, 4, 7, 12, 20 puis 30 jours).</p>`));
+  const cb=H("input",{type:"checkbox",onchange:(e)=>{S.cfg.toutOuvert=!e.target.checked; save();}}); cb.checked=!S.cfg.toutOuvert;
+  c.append(H("label",{class:"chk"},cb,H("span",{class:"small"},"Suivre le calendrier du cours 2026-2027 : Poisson ouvert le 16/12, brownien le 13/01. Sinon, tous les chapitres sont ouverts (les prérequis restent conseillés).")));
   app.append(c);
   const d=H("div",{class:"card"}); d.append(H("h3",{style:"margin-top:0"},"Sauvegarde"));
   d.append(el(`<p class="small">Ta progression est gardée dans ce navigateur, sur cet appareil. Pour la transférer ou la sauvegarder, copie le texte ci-dessous et colle-le ailleurs.</p>`));
